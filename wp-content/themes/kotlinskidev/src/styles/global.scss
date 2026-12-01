@@ -217,6 +217,12 @@ span:empty {
 		border: 0 !important;
 		border-radius: 0 !important;
 		box-shadow: none !important;
+		transform: none !important;
+		will-change: auto !important;
+	}
+
+	.kt-image-hover-overlay__content {
+		display: none !important;
 	}
 }
 

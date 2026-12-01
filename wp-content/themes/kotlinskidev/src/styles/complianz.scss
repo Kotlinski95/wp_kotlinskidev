@@ -164,6 +164,22 @@ body:has(.mobile-footer-nav) {
 		outline-offset: 0.125rem !important;
 	}
 
+	.cmplz-btn {
+		box-shadow: none !important;
+		-webkit-tap-highlight-color: transparent;
+	}
+
+	.cmplz-close:focus-visible {
+		outline: 0.1875rem solid var(--wp--preset--color--primary) !important;
+		outline-offset: 0.125rem !important;
+		box-shadow: none !important;
+	}
+
+	.cmplz-close:focus:not(:focus-visible) {
+		outline: none !important;
+		box-shadow: none !important;
+	}
+
 	.cmplz-btn.cmplz-accept {
 		background: var(--wp--preset--color--primary) !important;
 		color: light-dark(var(--wp--preset--color--white), var(--wp--preset--color--dark-color)) !important;

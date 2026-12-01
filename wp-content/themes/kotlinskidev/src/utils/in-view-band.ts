@@ -53,6 +53,16 @@ const distanceToBandCentre = (element: Element, centre: number): number => {
 };
 
 export const SWITCH_DEBOUNCE_MS = 150;
+const SCROLL_DIRECTION_EPSILON = 2;
+
+type ScrollDirection = "up" | "down" | null;
+
+const bandOverlap = (element: Element, config: InViewBandConfig): number => {
+  const rect = element.getBoundingClientRect();
+  const bandTop = (window.innerHeight * (config.center - config.size / 2)) / 100;
+  const bandBottom = (window.innerHeight * (config.center + config.size / 2)) / 100;
+  return Math.max(0, Math.min(rect.bottom, bandBottom) - Math.max(rect.top, bandTop));
+};
 
 export interface CentreBandController {
   update: (elements: Element[]) => void;
@@ -68,6 +78,8 @@ interface BandState {
   tracked: Set<Element>;
   pending: Element | null;
   switchTimer: ReturnType<typeof setTimeout> | null;
+  direction: ScrollDirection;
+  lastScrollY: number;
 }
 
 const cancelSwitch = (state: BandState): void => {
@@ -101,15 +113,30 @@ const activateOnly = (state: BandState, target: Element | null): void => {
 
 const nearestToCentre = (state: BandState): Element | null => {
   let best: Element | null = null;
+  let bestOverlap = -1;
   let bestDistance = Infinity;
   state.intersecting.forEach((element) => {
+    const overlap = bandOverlap(element, state.config);
     const distance = distanceToBandCentre(element, state.config.center);
-    if (distance < bestDistance) {
+    if (overlap > bestOverlap || (overlap === bestOverlap && distance < bestDistance)) {
       best = element;
+      bestOverlap = overlap;
       bestDistance = distance;
     }
   });
   return best;
+};
+
+const followsScrollDirection = (state: BandState, candidate: Element): boolean => {
+  const current = state.active.values().next().value as Element | undefined;
+  if (!current || current === candidate || state.direction === null) {
+    return true;
+  }
+  if (!current.isConnected || !candidate.isConnected) {
+    return true;
+  }
+  const isBelow = current.getBoundingClientRect().top < candidate.getBoundingClientRect().top;
+  return state.direction === "down" ? isBelow : !isBelow;
 };
 
 const scheduleSwitch = (state: BandState, best: Element): void => {
@@ -119,7 +146,7 @@ const scheduleSwitch = (state: BandState, best: Element): void => {
     const target = state.pending;
     state.switchTimer = null;
     state.pending = null;
-    if (target && state.inViewport.has(target)) {
+    if (target && state.inViewport.has(target) && followsScrollDirection(state, target)) {
       activateOnly(state, target);
     }
   }, SWITCH_DEBOUNCE_MS);
@@ -134,6 +161,10 @@ const settleExclusive = (state: BandState): void => {
   if (state.active.size === 0) {
     cancelSwitch(state);
     activateOnly(state, best);
+    return;
+  }
+  if (!followsScrollDirection(state, best)) {
+    cancelSwitch(state);
     return;
   }
   if (state.pending === best) {
@@ -203,7 +234,22 @@ const createState = (onActiveChange: BandState["onActiveChange"]): BandState => 
   tracked: new Set<Element>(),
   pending: null,
   switchTimer: null,
+  direction: null,
+  lastScrollY: window.scrollY,
 });
+
+const trackScrollDirection = (state: BandState): (() => void) => {
+  const onScroll = (): void => {
+    const delta = window.scrollY - state.lastScrollY;
+    if (Math.abs(delta) < SCROLL_DIRECTION_EPSILON) {
+      return;
+    }
+    state.direction = delta > 0 ? "down" : "up";
+    state.lastScrollY = window.scrollY;
+  };
+  window.addEventListener("scroll", onScroll, { passive: true });
+  return () => window.removeEventListener("scroll", onScroll);
+};
 
 const createTracker = (
   state: BandState,
@@ -246,6 +292,7 @@ export const observeCentreBand = (
   const bandObserver = createBandObserver(state, exclusive);
   const viewportObserver = exclusive ? createViewportObserver(state) : null;
   const { track, untrack } = createTracker(state, bandObserver, viewportObserver);
+  const stopScrollTracking = exclusive ? trackScrollDirection(state) : () => undefined;
 
   const update = (next: Element[]): void => {
     const nextSet = new Set(next);
@@ -262,6 +309,7 @@ export const observeCentreBand = (
   };
 
   const disconnect = (): void => {
+    stopScrollTracking();
     bandObserver.disconnect();
     viewportObserver?.disconnect();
     cancelSwitch(state);

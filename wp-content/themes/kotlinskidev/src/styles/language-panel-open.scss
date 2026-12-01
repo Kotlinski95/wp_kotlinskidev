@@ -22,9 +22,15 @@
 }
 
 .kt-lang-panel__backdrop {
+	top: calc(#{$header} + var(--admin-bar-offset, 0px));
 	background: rgba($black, 0.45);
 	backdrop-filter: blur(2px);
 	transition: opacity 0.25s ease;
+
+	.kt-lang-panel.is-open & {
+		opacity: 1;
+		pointer-events: auto;
+	}
 }
 
 .kt-lang-panel__list {

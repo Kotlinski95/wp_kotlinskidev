@@ -206,6 +206,84 @@ describe("observeCentreBand", () => {
       expect(wasCalledWith(onChange, a, false)).toBe(false);
     });
 
+    const setupStack = () => {
+      Object.defineProperty(window, "innerHeight", { value: 1000, configurable: true });
+      document.body.innerHTML = '<div id="first"></div><div id="second"></div>';
+      const first = document.getElementById("first") as HTMLElement;
+      const second = document.getElementById("second") as HTMLElement;
+      const onChange = jest.fn();
+      observeCentreBand([first, second], onChange, { exclusive: true });
+      viewportCallback?.([
+        { target: first, isIntersecting: true },
+        { target: second, isIntersecting: true },
+      ]);
+      return { first, second, onChange };
+    };
+
+    const scrollTo = (y: number): void => {
+      Object.defineProperty(window, "scrollY", { value: y, configurable: true });
+      window.dispatchEvent(new Event("scroll"));
+    };
+
+    it("prefers the element that covers most of the band over the one whose centre is nearer", () => {
+      const { first, second, onChange } = setupStack();
+      rectAt(first, -900, 1400);
+      rectAt(second, 560, 1400);
+      ioCallback?.([
+        { target: first, isIntersecting: true },
+        { target: second, isIntersecting: true },
+      ]);
+
+      expect(onChange).toHaveBeenCalledWith(first, true);
+      expect(wasCalledWith(onChange, second, true)).toBe(false);
+    });
+
+    it("never switches back to an element above while scrolling down", () => {
+      const { first, second, onChange } = setupStack();
+      scrollTo(0);
+      rectAt(first, -200, 900);
+      rectAt(second, 700, 900);
+      ioCallback?.([{ target: first, isIntersecting: true }]);
+      scrollTo(400);
+      rectAt(first, -600, 900);
+      rectAt(second, 300, 900);
+      ioCallback?.([{ target: second, isIntersecting: true }]);
+      jest.advanceTimersByTime(SWITCH_DEBOUNCE_MS);
+      expect(wasCalledWith(onChange, second, true)).toBe(true);
+
+      onChange.mockClear();
+      scrollTo(420);
+      rectAt(first, -400, 900);
+      rectAt(second, 500, 900);
+      ioCallback?.([{ target: first, isIntersecting: true }]);
+      jest.advanceTimersByTime(1000);
+
+      expect(wasCalledWith(onChange, first, true)).toBe(false);
+    });
+
+    it("returns to the element above once the user scrolls up", () => {
+      const { first, second, onChange } = setupStack();
+      scrollTo(0);
+      rectAt(first, -200, 900);
+      ioCallback?.([{ target: first, isIntersecting: true }]);
+      scrollTo(400);
+      rectAt(first, -600, 900);
+      rectAt(second, 300, 900);
+      ioCallback?.([{ target: second, isIntersecting: true }]);
+      jest.advanceTimersByTime(SWITCH_DEBOUNCE_MS);
+
+      scrollTo(100);
+      rectAt(first, -100, 900);
+      rectAt(second, 800, 900);
+      ioCallback?.([
+        { target: first, isIntersecting: true },
+        { target: second, isIntersecting: false },
+      ]);
+      jest.advanceTimersByTime(SWITCH_DEBOUNCE_MS);
+
+      expect(onChange).toHaveBeenLastCalledWith(first, true);
+    });
+
     it("clears the active element once it leaves the viewport", () => {
       const { a, onChange } = setupPair();
       ioCallback?.([{ target: a, isIntersecting: true }]);

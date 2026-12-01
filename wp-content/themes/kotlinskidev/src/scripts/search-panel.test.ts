@@ -15,6 +15,7 @@ describe("search-panel", () => {
         rootSelector: ".kt-search-panel",
         triggerSelector: ".kt-search-panel__trigger",
         modalSelector: ".kt-search-panel__modal",
+        backdropSelector: ".kt-search-panel__backdrop",
       })
     );
   });

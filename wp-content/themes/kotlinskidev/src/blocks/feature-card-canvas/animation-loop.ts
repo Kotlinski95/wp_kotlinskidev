@@ -78,6 +78,7 @@ export const drawInstance = (instance: CanvasInstance): void => {
     width: instance.width,
     height: instance.height,
     time: instance.time,
+    elapsed: instance.activatedAt === null ? 0 : Math.max(0, instance.time - instance.activatedAt),
     progress: easeInOutCubic(instance.progress),
     palette: instance.palette,
     labels: instance.labels,
@@ -110,6 +111,12 @@ const tick = (timestamp: number): void => {
       VARIANT_DURATION_MS[instance.variant]
     );
     instance.time = timestamp;
+    if (instance.target > 0 && instance.activatedAt === null) {
+      instance.activatedAt = timestamp;
+    }
+    if (instance.target === 0 && instance.progress === 0) {
+      instance.activatedAt = null;
+    }
     drawInstance(instance);
     keepRunning = needsLoop(instance) || keepRunning;
   });

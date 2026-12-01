@@ -27,9 +27,12 @@
 	-webkit-text-fill-color: transparent;
 	font-size: inherit;
 	font-family: inherit;
+	color: var(--wp--preset--color--primary);
 	cursor: pointer;
 	text-decoration: underline;
+	text-decoration-color: var(--wp--preset--color--primary);
 	text-underline-offset: 0.2em;
+	-webkit-tap-highlight-color: transparent;
 
 	&--hidden {
 		display: none;

@@ -102,6 +102,7 @@ function kotlinskidev_get_always_deferred_style_handles(): array
 {
     return apply_filters('kotlinskidev_always_deferred_style_handles', array(
         'kotlinskidev-hero-carousel-view-style',
+        'kotlinskidev-speed-dial-style',
     ));
 }
 

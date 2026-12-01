@@ -75,6 +75,10 @@ function baseAttributes(): SpeedDialAttributes {
     toggleTextColor: "",
     itemBackgroundColor: "",
     itemTextColor: "",
+    backdrop: true,
+    backdropColor: "",
+    backdropOpacity: 45,
+    backdropBlur: 2,
   };
 }
 

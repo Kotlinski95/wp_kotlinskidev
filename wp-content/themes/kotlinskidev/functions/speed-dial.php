@@ -26,6 +26,42 @@ function kotlinskidev_speed_dial_tel_href( string $number ): string {
     return 'tel:' . ( $has_plus ? '+' : '' ) . $digits;
 }
 
+const KOTLINSKIDEV_SPEED_DIAL_DEFAULT_BACKDROP_OPACITY = 45;
+const KOTLINSKIDEV_SPEED_DIAL_DEFAULT_BACKDROP_BLUR    = 2.0;
+const KOTLINSKIDEV_SPEED_DIAL_MAX_BACKDROP_BLUR        = 20.0;
+
+function kotlinskidev_speed_dial_backdrop_opacity( mixed $value ): int {
+    if ( ! is_int( $value ) && ! is_float( $value ) ) {
+        return KOTLINSKIDEV_SPEED_DIAL_DEFAULT_BACKDROP_OPACITY;
+    }
+
+    return (int) max( 0, min( 100, round( $value ) ) );
+}
+
+function kotlinskidev_speed_dial_backdrop_blur( mixed $value ): string {
+    $blur = is_int( $value ) || is_float( $value ) ? (float) $value : KOTLINSKIDEV_SPEED_DIAL_DEFAULT_BACKDROP_BLUR;
+    $blur = max( 0.0, min( KOTLINSKIDEV_SPEED_DIAL_MAX_BACKDROP_BLUR, $blur ) );
+
+    return rtrim( rtrim( number_format( $blur, 2, '.', '' ), '0' ), '.' ) . 'px';
+}
+
+function kotlinskidev_speed_dial_backdrop_declarations( array $attributes ): array {
+    if ( isset( $attributes['backdrop'] ) && ! $attributes['backdrop'] ) {
+        return [];
+    }
+
+    $declarations = [
+        '--kt-speed-dial-backdrop-opacity:' . kotlinskidev_speed_dial_backdrop_opacity( $attributes['backdropOpacity'] ?? null ) . '%',
+        '--kt-speed-dial-backdrop-blur:' . kotlinskidev_speed_dial_backdrop_blur( $attributes['backdropBlur'] ?? null ),
+    ];
+    $color = kotlinskidev_speed_dial_safe_color( $attributes['backdropColor'] ?? '' );
+    if ( '' !== $color && ! str_contains( $color, 'gradient(' ) ) {
+        $declarations[] = '--kt-speed-dial-backdrop-color:' . $color;
+    }
+
+    return $declarations;
+}
+
 function kotlinskidev_speed_dial_z_index( mixed $value ): int {
     if ( ! is_int( $value ) ) {
         return KOTLINSKIDEV_SPEED_DIAL_DEFAULT_Z_INDEX;

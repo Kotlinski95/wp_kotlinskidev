@@ -80,6 +80,7 @@ const createInstance = ({
   visible: true,
   palette: null,
   time: 0,
+  activatedAt: null,
   drawFn: null,
 });
 

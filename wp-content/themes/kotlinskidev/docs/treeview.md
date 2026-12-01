@@ -542,7 +542,9 @@ kotlinskidev/
 │   │   ├── feature-card-canvas/                # nextjs.org-style animated canvas illustration for feature cards (browser-stream, node-tree, dot-image-stack, chart-growth) — palette-driven via CSS variables, eased hover/focus progress on the parent .kt-feature-card, IO-gated lazy runtime chunk, reduced-motion aware
 │   │   │   ├── animation-loop.ts               # shared requestAnimationFrame loop, draw step and reduced-motion/Stop-animations handling for every mounted canvas
 │   │   │   ├── canvas-instance.ts              # Instance type for one mounted canvas
-│   │   │   ├── input-binding.ts                # hover, focus and in-view input wiring that drives each canvas's target
+│   │   │   ├── input-binding.ts                # hover, focus and in-view input wiring that drives each canvas's target; on touch it follows the card's is-in-view-hover highlight and keeps one canvas active until the next takes over or it leaves the viewport
+│   │   │   ├── input-binding.test.ts           # touch activation hand-over between canvases
+│   │   │   ├── variants/live.ts                # live-phase helpers (liveWeight, seconds, wave, pulse) for variants that keep animating while active, driven by DrawContext.elapsed
 │   │   │   └── index.tsx
 │   │   ├── gallery-lightbox/                   # image/video gallery with lightbox + mobile media variant
 │   │   │   ├── block.json
@@ -1108,7 +1110,8 @@ kotlinskidev/
 │   │   ├── in-view-hover/                            # modules split out of the entry file by the clean-code pass (Phase 3)
 │   │   │   ├── active-state.ts                       # active state module
 │   │   │   ├── candidates.ts                         # candidates module
-│   │   │   ├── eligibility.ts                        # eligibility module
+│   │   │   ├── eligibility.ts                        # eligibility module (skips copies inside .wp-lightbox-overlay)
+│   │   │   ├── eligibility.test.ts                   # lightbox overlay exclusion
 │   │   │   ├── relevant-mutations.ts                 # relevant mutations module
 │   │   │   └── rescan-scheduler.ts                   # rescan scheduler module
 │   │   ├── in-view-hover-selector.ts           # IN_VIEW_HOVER_SELECTOR and isLinkLike() (link/button/nav detection, cards exempt), kept in its own module so index.ts can gate the lazy import without pulling the script into main.js

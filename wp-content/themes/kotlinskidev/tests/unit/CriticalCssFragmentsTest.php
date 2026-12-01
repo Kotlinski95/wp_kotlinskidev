@@ -61,6 +61,13 @@ it('defers the hero view style with media print and an onload swap', function ()
     expect($html)->toContain('data-no-defer="1"');
 });
 
+it('defers the footer speed dial style so it does not block first paint', function () {
+    $html = kotlinskidev_filter_inlined_and_deferred_styles("<link rel='stylesheet' media='all' href='speed-dial.css'>", 'kotlinskidev-speed-dial-style');
+
+    expect($html)->toContain("media='print'");
+    expect($html)->toContain("onload=\"this.media='all'\"");
+});
+
 it('does not re-defer a tag that already has an onload handler', function () {
     $link = "<link media='print' onload=\"this.media='all'\">";
 

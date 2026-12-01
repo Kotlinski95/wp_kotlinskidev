@@ -83,6 +83,20 @@ describe("initDropdownPanels", () => {
     expect(closeAllExcept).toHaveBeenCalledTimes(1);
   });
 
+  it("closes the panel when its backdrop is tapped, even while the trigger keeps focus", () => {
+    const { trigger, panel } = buildPanel();
+    panel.insertAdjacentHTML("beforeend", '<div class="backdrop" aria-hidden="true"></div>');
+    initDropdownPanels({ ...config, backdropSelector: ".backdrop" });
+
+    trigger.click();
+    trigger.focus();
+    panel.querySelector<HTMLElement>(".backdrop")!.click();
+
+    expect(panel.classList.contains("is-open")).toBe(false);
+    expect(trigger.getAttribute("aria-expanded")).toBe("false");
+    expect(unlockScroll).toHaveBeenCalledWith(config.rootSelector);
+  });
+
   it("closes the panel on a second trigger click and unlocks scroll", () => {
     const { trigger, panel, modal } = buildPanel();
     initDropdownPanels(config);

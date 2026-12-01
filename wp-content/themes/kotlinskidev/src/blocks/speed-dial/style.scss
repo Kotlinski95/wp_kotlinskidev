@@ -118,6 +118,7 @@ $enter-offset: 0.5rem;
 	margin: 0;
 	padding: 0;
 	border-radius: 50%;
+	font: inherit;
 	text-decoration: none;
 	cursor: pointer;
 	pointer-events: auto;
@@ -336,5 +337,25 @@ $enter-offset: 0.5rem;
 	.kt-speed-dial__label {
 		border: 0.0625rem solid ButtonText;
 		color: ButtonText;
+	}
+}
+
+.kt-speed-dial__backdrop {
+	position: fixed;
+	inset: 0;
+	z-index: calc(var(--kt-speed-dial-z, 999) - 1);
+	background: color-mix(in srgb, var(--kt-speed-dial-backdrop-color, var(--wp--preset--color--dark-color, #191919)) var(--kt-speed-dial-backdrop-opacity, 45%), transparent);
+	backdrop-filter: blur(var(--kt-speed-dial-backdrop-blur, 2px));
+	opacity: 0;
+	pointer-events: none;
+	transition: opacity 0.25s ease;
+
+	&:has(+ .kt-speed-dial.is-visible) {
+		opacity: 1;
+		pointer-events: auto;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		transition: none;
 	}
 }
