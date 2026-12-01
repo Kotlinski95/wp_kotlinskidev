@@ -31,6 +31,10 @@ $classes = array_merge(
 if ( ! isset( $attributes['avoidMobileNav'] ) || (bool) $attributes['avoidMobileNav'] ) {
     $classes[] = 'kt-speed-dial--avoid-mobile-nav';
 }
+$backdrop_declarations = kotlinskidev_speed_dial_backdrop_declarations( $attributes );
+if ( [] !== $backdrop_declarations ) {
+    $classes[] = 'kt-speed-dial--backdrop';
+}
 
 $style_declarations = [ '--kt-speed-dial-z:' . kotlinskidev_speed_dial_z_index( $attributes['zIndex'] ?? null ) ];
 $style_declarations[] = '--kt-speed-dial-toggle-size:' . kotlinskidev_speed_dial_size_css( $attributes['toggleSize'] ?? null, KOTLINSKIDEV_SPEED_DIAL_DEFAULT_TOGGLE_SIZE );
@@ -78,11 +82,14 @@ $wrapper_attributes = get_block_wrapper_attributes( [
 ] );
 
 printf(
-    '<div %1$s><button type="button" class="kt-speed-dial__toggle" aria-expanded="false" aria-controls="%2$s" aria-label="%3$s"><span class="kt-speed-dial__toggle-icon" aria-hidden="true">%4$s</span><span class="kt-speed-dial__toggle-close" aria-hidden="true">%5$s</span></button><ul id="%2$s" class="kt-speed-dial__list" aria-label="%3$s" hidden>%6$s</ul></div>',
+    '%7$s<div %1$s><button type="button" class="kt-speed-dial__toggle" aria-expanded="false" aria-controls="%2$s" aria-label="%3$s"><span class="kt-speed-dial__toggle-icon" aria-hidden="true">%4$s</span><span class="kt-speed-dial__toggle-close" aria-hidden="true">%5$s</span></button><ul id="%2$s" class="kt-speed-dial__list" aria-label="%3$s" hidden>%6$s</ul></div>',
     $wrapper_attributes, // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- return value of get_block_wrapper_attributes(), already escaped internally
     esc_attr( $list_id ),
     esc_attr( $toggle_label ),
     $toggle_icon_svg, // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- validated built-in icon markup or sanitized Media Library SVG
     kotlinskidev_speed_dial_icon_svg( 'close' ), // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- validated built-in icon markup
-    implode( '', $items_html ) // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- each item is WP_Block::render() output from the escaping item render.php
+    implode( '', $items_html ), // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- each item is WP_Block::render() output from the escaping item render.php
+    [] !== $backdrop_declarations
+        ? '<div class="kt-speed-dial__backdrop" aria-hidden="true" style="' . esc_attr( implode( ';', array_merge( [ $style_declarations[0] ], $backdrop_declarations ) ) ) . '"></div>'
+        : ''
 );

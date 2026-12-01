@@ -18,6 +18,36 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 *Nothing yet.*
 
+## [2.9.1] — 2026-12-01
+
+### Security
+
+- **Dev-dependency advisories fixed with npm overrides.** `cross-spawn` is pinned to `^7.1.2` (GHSA-ghv9-86vm-4v8m) and Storybook's `webpack-dev-middleware` to `^7.4.6` (GHSA-g84c-rxfj-3j2c), so `security:audit:full` passes again; the static Storybook build still succeeds.
+
+### Added
+
+- **Speed dial backdrop with editor controls.** The speed dial now dims the page while open, with a "Backdrop" panel to switch it off and set its color, opacity (0–100 %) and blur (0–20 px), defaulting to the panels' 45 % and 2 px. The backdrop renders next to the dial (outside its translated wrapper, so it covers the whole viewport), and tapping it closes the dial.
+
+### Changed
+
+- **Asset budgets raised for the intended growth.** `feature-card-canvas-runtime.js` 13950 → 16640 B (touch hand-over that follows the card highlight, plus the `elapsed` live phase) and `style-speed-dial.css` 9216 → 9728 B (backdrop rules), in `bin/asset-budget.json`.
+- **Login page restyled in champagne gold.** It renders the site's SVG logo inline with gold colors, uses a dark gradient background with a soft gold glow and Sora type, and has a dark card form with a gold primary button. The legacy purple accent option value is now read as gold, and a custom background or logo image set in the theme settings still wins.
+- **Homepage service canvases redrawn to match their titles.** `browser-stream` (websites) shows a page assembling on desktop and phone, `dot-image-stack` (optimization) shows a page audit with shrinking assets and a 41-to-98 score, `node-tree` (web apps) shows a live app dashboard, and `chart-growth` (performance analysis) shows Core Web Vitals passing next to a shrinking request waterfall. They are neutral grey at rest, with gold only on one key element when active.
+- **The four homepage canvases keep moving while the card is active.** The websites mock-up scrolls a full page on desktop and phone, the optimization audit re-scans its assets, the app dashboard streams a rolling chart and new table rows, and the performance report grows its vitals sparklines and replays a request waterfall. The draw context now carries `elapsed` since activation; reduced motion and Stop animations still show a still final frame.
+- **Mobile in-view highlight moves in one direction only.** The active card is now the one covering most of the centre band, and while scrolling down the highlight never jumps back to a card above (and the other way round), so cards taller than the band no longer flip back and forth. Feature canvases inside a highlighted card follow that same highlight, so the card and its animation always agree.
+- **On touch devices a feature canvas stays active until another card takes over or it leaves the viewport.** Before this, it rewound as soon as the card left the centre band.
+- **New theme cover (`screenshot.png`, 1200 x 900).** It shows the logo next to the owner's contact card (name, role, phone, email, website, city) on a dark champagne-gold background, matching the current site design.
+
+### Fixed
+
+- **Image lightbox no longer crops zoomed images on touch devices.** The core lightbox copies the figure with its classes, so the in-view hover zoom (`hover-zoom-bg`, `kt-image-hover-overlay`) scaled and clipped the copy on phones. The in-view hover script now skips anything inside `.wp-lightbox-overlay`, and the overlay resets image transforms and hides the hover overlay content.
+- **No more blue accents from browser and plugin defaults.** The "Read more" line-clamp toggle sets its own color and underline color, so iOS no longer shows its system-blue button tint. Complianz buttons lose their default blue glow, and the close button gets a gold focus ring.
+- **Fixed dropdown panels no longer drop below the header after scrolling on mobile and tablet.** The sticky header set `backdrop-filter` on `<header>` itself, which made it the containing block for the fixed language and search panels, so they sat one admin-bar height too low and their backdrop collapsed to zero height. The blur already lives on `header::before`, so the rule is removed from the header.
+- **Language and search dropdowns dim the page on every screen size.** Their backdrops existed but no rule ever turned them on. They now fade in below the header when the panel opens, and tapping one closes the panel, through a new `backdropSelector` option in `initDropdownPanels`. On mobile the hamburger menu sizes to its content (up to the viewport) so its existing backdrop shows below it.
+- **Social icons no longer get a drop-shadow glow.** The global `drop-shadow` filter on `.wp-block-social-link-anchor svg` (and its Stop animations copy) is removed, so the brand-colored icons render flat everywhere.
+- **Speed dial button items use the site font.** The accessibility and trigger items render as `<button>`, which browsers do not let inherit the page font, so their labels showed in Arial. `.kt-speed-dial__action` now sets `font: inherit`.
+- **Speed dial stylesheet no longer blocks first paint.** `kotlinskidev-speed-dial-style` joins the always-deferred style handles, so the footer speed dial CSS loads with `media="print"` and an `onload` swap.
+
 ## [2.9.0] — 2026-11-27
 
 ### Security

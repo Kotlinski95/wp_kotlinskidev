@@ -240,33 +240,50 @@ describe("mountFeatureCanvas", () => {
   });
 
   describe("touch devices", () => {
-    let ioCallback: ((entries: Array<{ isIntersecting: boolean }>) => void) | null = null;
+    type IoCallback = (entries: Array<{ isIntersecting: boolean }>) => void;
+    let ioCallback: IoCallback | null = null;
     let ioOptions: IntersectionObserverInit | undefined;
+    let observers: Array<{ cb: IoCallback; options?: IntersectionObserverInit }> = [];
+
+    const bandObservers = () => observers.filter((item) => item.options?.rootMargin !== undefined);
+    const viewportObservers = () => observers.filter((item) => item.options?.threshold === 0);
 
     beforeEach(() => {
       ioCallback = null;
       ioOptions = undefined;
+      observers = [];
       (window as unknown as { IntersectionObserver: unknown }).IntersectionObserver = class {
-        constructor(cb: typeof ioCallback, options?: IntersectionObserverInit) {
+        constructor(cb: IoCallback, options?: IntersectionObserverInit) {
           ioCallback = cb;
           ioOptions = options;
+          observers.push({ cb, options });
         }
         observe = jest.fn();
         disconnect = jest.fn();
       };
     });
 
-    it("drives the target from the centre band observer", async () => {
+    it("plays when the card reaches the centre band and keeps playing after it leaves the band", async () => {
       hoverNone = true;
       await mount();
-      expect(ioOptions).toEqual({
+      expect(bandObservers()[0]?.options).toEqual({
         rootMargin: "-35% 0px -35% 0px",
         threshold: [0, 0.25, 0.5, 0.75, 1],
       });
-      ioCallback?.([{ isIntersecting: true }]);
+      bandObservers()[0]?.cb([{ isIntersecting: true }]);
       runFrames(6);
       expect(lastProgress()).toBe(1);
-      ioCallback?.([{ isIntersecting: false }]);
+      bandObservers()[0]?.cb([{ isIntersecting: false }]);
+      runFrames(6);
+      expect(lastProgress()).toBe(1);
+    });
+
+    it("rewinds once the card has completely left the viewport", async () => {
+      hoverNone = true;
+      await mount();
+      bandObservers()[0]?.cb([{ isIntersecting: true }]);
+      runFrames(6);
+      viewportObservers()[0]?.cb([{ isIntersecting: false }]);
       runFrames(6);
       expect(lastProgress()).toBe(0);
     });
@@ -284,6 +301,28 @@ describe("mountFeatureCanvas", () => {
       expect(lastProgress()).toBe(1);
       ioCallback?.([{ isIntersecting: false }]);
       runFrames(1);
+      expect(lastProgress()).toBe(0);
+    });
+
+    it("follows the card highlight when the card takes part in the in-view hover", async () => {
+      hoverNone = true;
+      document.body.innerHTML =
+        '<div class="wp-block-group kt-feature-card has-hover-bg-color"><div class="kt-feature-canvas" data-variant="node-tree"><canvas></canvas></div></div>';
+      const host = document.querySelector<HTMLElement>(".kt-feature-canvas")!;
+      const card = document.querySelector<HTMLElement>(".kt-feature-card")!;
+      mounted.push(mountFeatureCanvas(host));
+      resizeCallback?.([{ contentRect: { width: 300, height: 200 } }]);
+      await flush();
+      expect(bandObservers()).toHaveLength(0);
+
+      card.classList.add("is-in-view-hover");
+      await flush();
+      runFrames(6);
+      expect(lastProgress()).toBe(1);
+
+      card.classList.remove("is-in-view-hover");
+      await flush();
+      runFrames(6);
       expect(lastProgress()).toBe(0);
     });
 

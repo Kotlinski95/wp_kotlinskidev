@@ -104,6 +104,20 @@ describe("speed dial controller", () => {
     controller.destroy();
   });
 
+  it("closes when the backdrop inside the root is tapped", () => {
+    const { root, controller } = build();
+    root.insertAdjacentHTML(
+      "afterbegin",
+      '<div class="kt-speed-dial__backdrop" aria-hidden="true"></div>'
+    );
+    controller.open();
+    root
+      .querySelector(".kt-speed-dial__backdrop")
+      ?.dispatchEvent(new Event("pointerdown", { bubbles: true }));
+    expect(controller.isOpen()).toBe(false);
+    controller.destroy();
+  });
+
   it("closes when focus moves outside the root", () => {
     const { root, controller } = build();
     controller.open();

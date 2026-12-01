@@ -77,7 +77,10 @@ export const createController = (
   };
 
   function onOutsidePointerDown(event: Event): void {
-    if (!root.contains(event.target as Node)) {
+    const target = event.target as Node;
+    const onBackdrop =
+      target instanceof Element && target.closest(".kt-speed-dial__backdrop") !== null;
+    if (onBackdrop || !root.contains(target)) {
       close();
     }
   }

@@ -75,7 +75,6 @@ header {
 
 		&.header-sticky {
 			background: color-mix(in srgb, var(--color-surface) 40%, transparent);
-			backdrop-filter: blur(6px);
 		}
 
 		&.nav-hidden {
@@ -375,6 +374,25 @@ header:has(.kt-lang-panel.is-open) {
 	.wp-block-navigation__responsive-close,
 	.wp-block-navigation__responsive-dialog {
 		height: 100%;
+	}
+
+	@media (max-width: $breakpoint-mobile) {
+
+		&.hidden-by-default {
+			height: auto;
+			min-height: 0;
+			max-height: calc(100svh - #{$header} - var(--admin-bar-offset, 0px));
+		}
+
+		&.is-menu-open.is-menu-open {
+			border-bottom: 0.0625rem solid color-mix(in srgb, var(--color-text) 8%, transparent);
+			box-shadow: 0 1.5rem 3rem rgba($black, 0.35);
+		}
+
+		.wp-block-navigation__responsive-close,
+		.wp-block-navigation__responsive-dialog {
+			height: auto;
+		}
 	}
 }
 

@@ -217,3 +217,23 @@ it('permits html and snippet blocks only when the context author has unfiltered 
     expect(kotlinskidev_speed_dial_block_permitted('wpcode/snippet', 2))->toBeFalse();
     expect(kotlinskidev_speed_dial_block_permitted('core/shortcode', 2))->toBeTrue();
 });
+
+it('emits backdrop variables with clamped opacity and blur by default', function () {
+    Functions\when('wp_strip_all_tags')->returnArg();
+    expect(kotlinskidev_speed_dial_backdrop_declarations([]))->toBe([
+        '--kt-speed-dial-backdrop-opacity:45%',
+        '--kt-speed-dial-backdrop-blur:2px',
+    ]);
+    expect(kotlinskidev_speed_dial_backdrop_declarations(['backdropOpacity' => 140, 'backdropBlur' => 33.5]))->toBe([
+        '--kt-speed-dial-backdrop-opacity:100%',
+        '--kt-speed-dial-backdrop-blur:20px',
+    ]);
+    expect(kotlinskidev_speed_dial_backdrop_declarations(['backdropOpacity' => 'x', 'backdropBlur' => -3]))->toBe([
+        '--kt-speed-dial-backdrop-opacity:45%',
+        '--kt-speed-dial-backdrop-blur:0px',
+    ]);
+});
+
+it('emits no backdrop variables when the backdrop is turned off', function () {
+    expect(kotlinskidev_speed_dial_backdrop_declarations(['backdrop' => false]))->toBe([]);
+});

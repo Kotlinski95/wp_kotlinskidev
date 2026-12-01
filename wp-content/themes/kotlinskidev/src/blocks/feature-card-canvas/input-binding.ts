@@ -2,9 +2,12 @@ import { BAND_THRESHOLDS, bandRootMargin, readInViewBandConfig } from "@utils/in
 import { applyTarget } from "./animation-loop";
 import type { CanvasInstance } from "./canvas-instance";
 import type { FeatureCanvasTrigger } from "./types";
+import { IN_VIEW_HOVER_SELECTOR } from "../../scripts/in-view-hover-selector";
+import { isEligible } from "../../scripts/in-view-hover/eligibility";
 
 const IN_VIEW_THRESHOLD = 0.4;
 const HOVER_NONE_QUERY = "(hover: none)";
+const CARD_HIGHLIGHT_CLASS = "is-in-view-hover";
 
 export interface InputBindingOptions {
   host: HTMLElement;
@@ -58,6 +61,54 @@ const bindInViewTrigger = (
   return [() => viewObserver.disconnect()];
 };
 
+let activeTouchInstance: CanvasInstance | null = null;
+
+export const activateTouchInstance = (instance: CanvasInstance): void => {
+  if (activeTouchInstance && activeTouchInstance !== instance) {
+    applyTarget(activeTouchInstance, 0);
+  }
+  activeTouchInstance = instance;
+  applyTarget(instance, 1);
+};
+
+export const deactivateTouchInstance = (instance: CanvasInstance): void => {
+  if (activeTouchInstance === instance) {
+    activeTouchInstance = null;
+  }
+  applyTarget(instance, 0);
+};
+
+export const resetActiveTouchInstance = (): void => {
+  activeTouchInstance = null;
+};
+
+const followsCardHighlight = (hoverTarget: Element): boolean =>
+  hoverTarget.matches(IN_VIEW_HOVER_SELECTOR) &&
+  isEligible(hoverTarget, readInViewBandConfig().links);
+
+const bindCardHighlight = (instance: CanvasInstance, hoverTarget: Element): Cleanup[] => {
+  const sync = (): void => {
+    if (hoverTarget.classList.contains(CARD_HIGHLIGHT_CLASS)) {
+      activateTouchInstance(instance);
+    } else {
+      deactivateTouchInstance(instance);
+    }
+  };
+  const classObserver = new MutationObserver(sync);
+  classObserver.observe(hoverTarget, { attributes: true, attributeFilter: ["class"] });
+  if (hoverTarget.classList.contains(CARD_HIGHLIGHT_CLASS)) {
+    sync();
+  }
+  return [
+    () => classObserver.disconnect(),
+    () => {
+      if (activeTouchInstance === instance) {
+        activeTouchInstance = null;
+      }
+    },
+  ];
+};
+
 const bindTouchCentreBand = (
   instance: CanvasInstance,
   hoverTarget: Element,
@@ -67,14 +118,40 @@ const bindTouchCentreBand = (
   if (!touchAutoplay || !bandConfig.enabled || typeof IntersectionObserver === "undefined") {
     return [];
   }
+  if (followsCardHighlight(hoverTarget)) {
+    return bindCardHighlight(instance, hoverTarget);
+  }
   const centreObserver = new IntersectionObserver(
     (entries) => {
-      entries.forEach((entry) => applyTarget(instance, entry.isIntersecting ? 1 : 0));
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          activateTouchInstance(instance);
+        }
+      });
     },
     { rootMargin: bandRootMargin(bandConfig), threshold: BAND_THRESHOLDS }
   );
+  const viewportObserver = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) {
+          deactivateTouchInstance(instance);
+        }
+      });
+    },
+    { threshold: 0 }
+  );
   centreObserver.observe(hoverTarget);
-  return [() => centreObserver.disconnect()];
+  viewportObserver.observe(hoverTarget);
+  return [
+    () => centreObserver.disconnect(),
+    () => viewportObserver.disconnect(),
+    () => {
+      if (activeTouchInstance === instance) {
+        activeTouchInstance = null;
+      }
+    },
+  ];
 };
 
 export const bindInputToInstance = (

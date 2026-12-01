@@ -16,17 +16,33 @@
     "kotlinskidev/speedDialLabels": "labels"
   },
   "attributes": {
-    "label": { "type": "string", "default": "" },
+    "label": {
+      "type": "string",
+      "default": ""
+    },
     "position": {
       "type": "object",
-      "default": { "desktop": "bottom-right", "tablet": "bottom-right", "mobile": "bottom-right" }
+      "default": {
+        "desktop": "bottom-right",
+        "tablet": "bottom-right",
+        "mobile": "bottom-right"
+      }
     },
     "offset": {
       "type": "object",
       "default": {
-        "desktop": { "x": 1, "y": 1 },
-        "tablet": { "x": 1, "y": 1 },
-        "mobile": { "x": 1, "y": 1 }
+        "desktop": {
+          "x": 1,
+          "y": 1
+        },
+        "tablet": {
+          "x": 1,
+          "y": 1
+        },
+        "mobile": {
+          "x": 1,
+          "y": 1
+        }
       }
     },
     "direction": {
@@ -39,19 +55,75 @@
       "enum": ["auto", "tooltip", "always", "hidden"],
       "default": "auto"
     },
-    "motion": { "type": "string", "enum": ["scale", "fade", "none"], "default": "scale" },
-    "zIndex": { "type": "integer", "default": 999 },
-    "closeOnAction": { "type": "boolean", "default": true },
-    "avoidMobileNav": { "type": "boolean", "default": true },
-    "toggleSize": { "type": "number", "default": 3.5 },
-    "itemSize": { "type": "number", "default": 3 },
-    "toggleIcon": { "type": "string", "default": "plus" },
-    "toggleIconId": { "type": "integer", "default": 0 },
-    "toggleIconUrl": { "type": "string", "default": "" },
-    "toggleBackgroundColor": { "type": "string", "default": "" },
-    "toggleTextColor": { "type": "string", "default": "" },
-    "itemBackgroundColor": { "type": "string", "default": "" },
-    "itemTextColor": { "type": "string", "default": "" }
+    "motion": {
+      "type": "string",
+      "enum": ["scale", "fade", "none"],
+      "default": "scale"
+    },
+    "zIndex": {
+      "type": "integer",
+      "default": 999
+    },
+    "closeOnAction": {
+      "type": "boolean",
+      "default": true
+    },
+    "avoidMobileNav": {
+      "type": "boolean",
+      "default": true
+    },
+    "toggleSize": {
+      "type": "number",
+      "default": 3.5
+    },
+    "itemSize": {
+      "type": "number",
+      "default": 3
+    },
+    "toggleIcon": {
+      "type": "string",
+      "default": "plus"
+    },
+    "toggleIconId": {
+      "type": "integer",
+      "default": 0
+    },
+    "toggleIconUrl": {
+      "type": "string",
+      "default": ""
+    },
+    "toggleBackgroundColor": {
+      "type": "string",
+      "default": ""
+    },
+    "toggleTextColor": {
+      "type": "string",
+      "default": ""
+    },
+    "itemBackgroundColor": {
+      "type": "string",
+      "default": ""
+    },
+    "itemTextColor": {
+      "type": "string",
+      "default": ""
+    },
+    "backdrop": {
+      "type": "boolean",
+      "default": true
+    },
+    "backdropColor": {
+      "type": "string",
+      "default": ""
+    },
+    "backdropOpacity": {
+      "type": "number",
+      "default": 45
+    },
+    "backdropBlur": {
+      "type": "number",
+      "default": 2
+    }
   },
   "supports": {
     "html": false,

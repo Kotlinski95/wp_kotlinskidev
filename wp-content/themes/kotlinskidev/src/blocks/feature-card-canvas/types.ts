@@ -60,6 +60,7 @@ export interface DrawContext {
   width: number;
   height: number;
   time: number;
+  elapsed?: number;
   progress: number;
   palette: FeatureCanvasPalette;
   labels: readonly string[];

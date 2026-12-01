@@ -28,6 +28,10 @@ export interface SpeedDialAttributes {
   toggleTextColor: string;
   itemBackgroundColor: string;
   itemTextColor: string;
+  backdrop: boolean;
+  backdropColor: string;
+  backdropOpacity: number;
+  backdropBlur: number;
 }
 
 export interface SpeedDialItemAttributes {

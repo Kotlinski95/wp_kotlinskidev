@@ -95,6 +95,7 @@ const COLOR_ROWS = [
   { attribute: "toggleTextColor" as const, label: __("Toggle icon", "kotlinskidev") },
   { attribute: "itemBackgroundColor" as const, label: __("Items background", "kotlinskidev") },
   { attribute: "itemTextColor" as const, label: __("Items icon", "kotlinskidev") },
+  { attribute: "backdropColor" as const, label: __("Backdrop", "kotlinskidev") },
 ];
 
 const clampZIndex = (value: number): number =>
@@ -216,6 +217,36 @@ export default function Edit({ attributes, setAttributes, clientId }: Readonly<E
             onChange={(value?: string) => setAttributes({ zIndex: clampZIndex(Number(value)) })}
           />
         </PanelBody>
+        <PanelBody title={__("Backdrop", "kotlinskidev")} initialOpen={false}>
+          <ToggleControl
+            __nextHasNoMarginBottom
+            label={__("Dim the page while open", "kotlinskidev")}
+            checked={attributes.backdrop}
+            onChange={(backdrop: boolean) => setAttributes({ backdrop })}
+          />
+          {attributes.backdrop && (
+            <>
+              <RangeControl
+                __nextHasNoMarginBottom
+                label={__("Backdrop opacity (%)", "kotlinskidev")}
+                value={attributes.backdropOpacity}
+                min={0}
+                max={100}
+                step={5}
+                onChange={(value?: number) => setAttributes({ backdropOpacity: value ?? 45 })}
+              />
+              <RangeControl
+                __nextHasNoMarginBottom
+                label={__("Backdrop blur (px)", "kotlinskidev")}
+                value={attributes.backdropBlur}
+                min={0}
+                max={20}
+                step={0.5}
+                onChange={(value?: number) => setAttributes({ backdropBlur: value ?? 2 })}
+              />
+            </>
+          )}
+        </PanelBody>
         <PanelBody title={__("Size", "kotlinskidev")} initialOpen={false}>
           <RangeControl
             __nextHasNoMarginBottom
@@ -283,6 +314,7 @@ export default function Edit({ attributes, setAttributes, clientId }: Readonly<E
           toggleTextColor: attributes.toggleTextColor,
           itemBackgroundColor: attributes.itemBackgroundColor,
           itemTextColor: attributes.itemTextColor,
+          backdropColor: attributes.backdropColor,
         }}
         onChange={(next) => setAttributes(next)}
       />

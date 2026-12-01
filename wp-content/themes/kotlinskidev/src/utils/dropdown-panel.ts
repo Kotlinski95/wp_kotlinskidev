@@ -6,6 +6,7 @@ interface DropdownPanelConfig {
   rootSelector: string;
   triggerSelector: string;
   modalSelector: string;
+  backdropSelector?: string;
   onOpen?: (modal: HTMLElement) => void;
 }
 
@@ -56,6 +57,13 @@ function bindPanel(panel: HTMLElement, closeAll: () => void, config: DropdownPan
   modal?.addEventListener("click", (e) => {
     e.stopPropagation();
   });
+
+  if (config.backdropSelector) {
+    panel.querySelector<HTMLElement>(config.backdropSelector)?.addEventListener("click", (e) => {
+      e.stopPropagation();
+      closeAll();
+    });
+  }
 }
 
 export function initDropdownPanels(config: DropdownPanelConfig): void {

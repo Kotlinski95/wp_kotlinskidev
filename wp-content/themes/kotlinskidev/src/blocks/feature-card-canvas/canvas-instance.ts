@@ -15,5 +15,6 @@ export interface CanvasInstance {
   visible: boolean;
   palette: FeatureCanvasPalette | null;
   time: number;
+  activatedAt: number | null;
   drawFn: DrawFunction | null;
 }

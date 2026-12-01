@@ -39,13 +39,14 @@ const createFakeCtx = () => {
 const variants = Object.keys(variantRegistry) as FeatureCanvasVariant[];
 const accentToken = "200, 10, 10";
 
-const run = (variant: FeatureCanvasVariant, progress: number) => {
+const run = (variant: FeatureCanvasVariant, progress: number, elapsed = 0) => {
   const { ctx, strokeStyles } = createFakeCtx();
   const dc: DrawContext = {
     ctx,
     width: 300,
     height: 200,
     time: 1000,
+    elapsed,
     progress,
     palette,
     labels: ["One", "Two", "Three"],
@@ -59,6 +60,12 @@ describe("variants", () => {
     expect(() => run(variant, 0)).not.toThrow();
     expect(() => run(variant, 1)).not.toThrow();
     expect(() => run(variant, 0.5)).not.toThrow();
+  });
+
+  it.each(variants)("%s keeps drawing through the live phase after activation", (variant) => {
+    [0, 800, 2400, 7300, 60000].forEach((elapsed) => {
+      expect(() => run(variant, 1, elapsed)).not.toThrow();
+    });
   });
 
   it.each(variants)("%s never strokes with the accent at progress 0", (variant) => {
