@@ -119,8 +119,10 @@ $enter-offset: 0.5rem;
 	padding: 0;
 	border-radius: 50%;
 	font: inherit;
+	font-size: max(1rem, 1em);
 	text-decoration: none;
 	cursor: pointer;
+	touch-action: manipulation;
 	pointer-events: auto;
 	box-shadow: var(--wp--preset--shadow--medium-elevation);
 
@@ -326,7 +328,7 @@ $enter-offset: 0.5rem;
 @media (max-width: $breakpoint-desktop) {
 
 	body:has(.mobile-footer-nav) .kt-speed-dial--avoid-mobile-nav:not(.mobile-nav-hidden) {
-		translate: 0 calc((var(--kt-sd-ey) - 1) / 2 * #{$mobile-footer-nav});
+		translate: 0 calc((var(--kt-sd-ey) - 1) / 2 * (#{$mobile-footer-nav} - env(safe-area-inset-bottom)));
 	}
 }
 
@@ -348,6 +350,7 @@ $enter-offset: 0.5rem;
 	backdrop-filter: blur(var(--kt-speed-dial-backdrop-blur, 2px));
 	opacity: 0;
 	pointer-events: none;
+	touch-action: manipulation;
 	transition: opacity 0.25s ease;
 
 	&:has(+ .kt-speed-dial.is-visible) {

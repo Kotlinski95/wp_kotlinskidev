@@ -28,8 +28,8 @@
 	border-color: var(--wp--preset--color--primary);
 }
 
-.pwa-connection-status {
-	top: calc($header + 1.25rem + env(safe-area-inset-top)) !important;
-	left: 1.25rem !important;
-	transform: translateX(0) !important;
+:root {
+	--wp-pwa-status-top: calc(#{$header} + 1.25rem + env(safe-area-inset-top));
+	--wp-pwa-status-inset-inline: 1.25rem;
+	--wp-pwa-status-translate-x: 0;
 }
