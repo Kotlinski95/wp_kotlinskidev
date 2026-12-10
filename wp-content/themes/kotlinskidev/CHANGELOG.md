@@ -18,6 +18,23 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 *Nothing yet.*
 
+## [2.9.2] — 2026-12-10
+
+### Security
+
+- **`dompurify` is bumped to 3.5.1, which fixes a new high-severity `SAFE_FOR_TEMPLATES` bypass.** `http-proxy-middleware`, `websocket-driver` and `ws` are pinned to patched versions through `overrides`; these only affect dev tooling.
+
+### Changed
+
+- **The PWA connection-status toast is now placed through the plugin's `--wp-pwa-status-*` custom properties instead of `!important` overrides of its selectors.** The look is unchanged. This needs a PWA Manager release that includes `--wp-pwa-status-translate-x`; without it the toast is clipped on the left on desktop.
+
+### Fixed
+
+- **The speed-dial toggle, action buttons and backdrop keep a 16px minimum font size and use `touch-action: manipulation`.** This stops iPhone from zooming the page when the dial is opened and closed with quick successive taps.
+- **On the installed iPhone app the speed-dial `+` now sits at the same height as the cookie button.** Its offset above the mobile nav added the home-indicator safe area, which the cookie button never did. The nav offset now subtracts it.
+- **The hero carousel's `01 / 05` slide counter now shows at the same moment as its arrows.** `render.php` prints the counter server-side, so it no longer waits for the deferred Swiper load to fill it in. `initSwiper` reuses that markup and only updates the current number.
+- **"Read less" and the other front-end labels from `includes/i18n.php` are now translated on Polish pages.** The file passed its text domain as a constant, so `wp i18n make-pot` never extracted its 52 strings and 43 of them had no translation. It now uses the literal `'kotlinskidev'` domain, and the missing PL (and identity EN) entries are added and compiled.
+
 ## [2.9.1] — 2026-12-01
 
 ### Security

@@ -7897,3 +7897,178 @@ msgstr "W pakiecie motywu brakuje %s, więc aktualizację anulowano."
 #: functions/theme-updater.php
 msgid "The theme package version does not match the release it was published under, so the update was cancelled."
 msgstr "Wersja pakietu motywu nie zgadza się z wydaniem, pod którym go opublikowano, więc aktualizację anulowano."
+
+#: includes/i18n.php
+msgid "Toggle navigation menu"
+msgstr "Przełącz menu nawigacji"
+
+#: includes/i18n.php
+msgid "Close menu"
+msgstr "Zamknij menu"
+
+#: includes/i18n.php
+msgid "Open menu"
+msgstr "Otwórz menu"
+
+#: includes/i18n.php
+msgid "You are here:"
+msgstr "Jesteś tutaj:"
+
+#: includes/i18n.php
+msgid "of"
+msgstr "z"
+
+#: includes/i18n.php
+msgid "This field is required."
+msgstr "To pole jest wymagane."
+
+#: includes/i18n.php
+msgid "Please enter a valid email address."
+msgstr "Podaj poprawny adres e-mail."
+
+#: includes/i18n.php
+#, php-format
+msgid "Minimum length is %d characters."
+msgstr "Minimalna długość to %d znaków."
+
+#: includes/i18n.php
+#, php-format
+msgid "Maximum length is %d characters."
+msgstr "Maksymalna długość to %d znaków."
+
+#: includes/i18n.php
+msgid "Sending..."
+msgstr "Wysyłanie..."
+
+#: includes/i18n.php
+msgid "Message sent successfully!"
+msgstr "Wiadomość została wysłana!"
+
+#: includes/i18n.php
+msgid "An error occurred. Please try again."
+msgstr "Wystąpił błąd. Spróbuj ponownie."
+
+#: includes/i18n.php
+msgid "Submit"
+msgstr "Wyślij"
+
+#: includes/i18n.php
+msgid "Cancel"
+msgstr "Anuluj"
+
+#: includes/i18n.php
+msgid "Save"
+msgstr "Zapisz"
+
+#: includes/i18n.php
+msgid "Loading..."
+msgstr "Ładowanie..."
+
+#: includes/i18n.php
+msgid "Error"
+msgstr "Błąd"
+
+#: includes/i18n.php
+msgid "Success"
+msgstr "Sukces"
+
+#: includes/i18n.php
+msgid "Warning"
+msgstr "Ostrzeżenie"
+
+#: includes/i18n.php
+msgid "Information"
+msgstr "Informacja"
+
+#: includes/i18n.php
+msgid "Read less"
+msgstr "Czytaj mniej"
+
+#: includes/i18n.php
+msgid "Show more"
+msgstr "Pokaż więcej"
+
+#: includes/i18n.php
+msgid "Show less"
+msgstr "Pokaż mniej"
+
+#: includes/i18n.php
+msgid "Skip to main content"
+msgstr "Przejdź do treści głównej"
+
+#: includes/i18n.php
+msgid "Scroll to top"
+msgstr "Przewiń do góry"
+
+#: includes/i18n.php
+msgid "Opens in new window"
+msgstr "Otwiera się w nowym oknie"
+
+#: includes/i18n.php
+msgid "Download file"
+msgstr "Pobierz plik"
+
+#: includes/i18n.php
+msgid "Video paused (Reduced motion mode)"
+msgstr "Wideo wstrzymane (tryb ograniczonego ruchu)"
+
+#: includes/i18n.php
+msgid "Play anyway"
+msgstr "Odtwórz mimo to"
+
+#: includes/i18n.php
+msgid "This website uses cookies to ensure you get the best experience on our website."
+msgstr "Ta strona używa plików cookie, aby zapewnić Ci najlepsze doświadczenia."
+
+#: includes/i18n.php
+msgid "Accept"
+msgstr "Akceptuj"
+
+#: includes/i18n.php
+msgid "Decline"
+msgstr "Odrzuć"
+
+#: includes/i18n.php
+msgid "Learn more"
+msgstr "Dowiedz się więcej"
+
+#: includes/i18n.php
+msgid "Cookie Settings"
+msgstr "Ustawienia plików cookie"
+
+#: includes/i18n.php
+msgid "Close lightbox"
+msgstr "Zamknij podgląd"
+
+#: includes/i18n.php
+msgid "Next image"
+msgstr "Następny obraz"
+
+#: includes/i18n.php
+msgid "Previous image"
+msgstr "Poprzedni obraz"
+
+#: includes/i18n.php
+msgid "Loading image..."
+msgstr "Ładowanie obrazu..."
+
+#: includes/i18n.php
+#, php-format
+msgid "%1$d of %2$d"
+msgstr "%1$d z %2$d"
+
+#: includes/i18n.php
+msgid "Content revealed"
+msgstr "Treść odsłonięta"
+
+#: includes/i18n.php
+msgid "Animation triggered"
+msgstr "Animacja uruchomiona"
+
+#: includes/i18n.php
+msgid "Switch between dark and light mode (currently light mode)"
+msgstr "Przełącz tryb ciemny i jasny (obecnie tryb jasny)"
+
+#: includes/i18n.php
+msgid "Switch between dark and light mode (currently dark mode)"
+msgstr "Przełącz tryb ciemny i jasny (obecnie tryb ciemny)"

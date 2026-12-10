@@ -53,7 +53,8 @@ $nav_class = 'carousel-nav carousel-nav--' . esc_attr( $arrows_position );
 if ( $effective_placement === 'outside' ) {
 	$nav_class .= ' carousel-nav--outside';
 }
-$counter  = $arrows_position !== 'sides' ? '<span class="carousel-nav__counter"></span>' : '';
+$slide_total = str_pad( (string) count( $block->inner_blocks ), 2, '0', STR_PAD_LEFT );
+$counter     = $arrows_position !== 'sides' ? '<span class="carousel-nav__counter"><span class="carousel-nav__current">01</span> / ' . $slide_total . '</span>' : '';
 $nav_html = '<div class="' . $nav_class . '"><div class="swiper-button-prev"></div>' . $counter . '<div class="swiper-button-next"></div></div>';
 
 ob_start();

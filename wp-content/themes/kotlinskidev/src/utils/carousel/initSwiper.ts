@@ -90,8 +90,9 @@ const bindCounter = (swiper: Swiper, { counterEl, total, onSlideChange }: Counte
   if (!counterEl && !onSlideChange) {
     return;
   }
-  let currentSpan: HTMLSpanElement | null = null;
-  if (counterEl) {
+  let currentSpan: HTMLSpanElement | null =
+    counterEl?.querySelector<HTMLSpanElement>(".carousel-nav__current") ?? null;
+  if (counterEl && !currentSpan) {
     currentSpan = document.createElement("span");
     currentSpan.className = "carousel-nav__current";
     counterEl.textContent = "";

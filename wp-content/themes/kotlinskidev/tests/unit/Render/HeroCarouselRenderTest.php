@@ -61,6 +61,17 @@ it('shows the slide counter once arrowsPosition is not sides', function () {
     expect($html)->toContain('carousel-nav__counter');
 });
 
+it('prerenders the counter as the first slide over the slide total', function () {
+    $slides = array_map(
+        fn (int $i) => kotlinskidev_hero_carousel_slide_stub($i, 'Slide'),
+        range(0, 4)
+    );
+
+    $html = kotlinskidev_hero_carousel_render(['arrowsPosition' => 'bottom-left'], $slides);
+
+    expect($html)->toContain('<span class="carousel-nav__counter"><span class="carousel-nav__current">01</span> / 05</span>');
+});
+
 it('hides the slide counter for the default sides position', function () {
     $html = kotlinskidev_hero_carousel_render([]);
 
