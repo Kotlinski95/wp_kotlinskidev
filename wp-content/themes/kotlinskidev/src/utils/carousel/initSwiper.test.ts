@@ -209,6 +209,25 @@ describe("initSwiper", () => {
     expect(onSlideChange).toHaveBeenCalledWith(2);
   });
 
+  it("reuses a server-rendered counter instead of rebuilding it", () => {
+    const wrapper = document.createElement("div");
+    const el = buildCarousel(5);
+    const nav = document.createElement("div");
+    nav.className = "carousel-nav";
+    nav.innerHTML =
+      '<span class="carousel-nav__counter"><span class="carousel-nav__current">01</span> / 05</span>';
+    wrapper.append(el, nav);
+    const prerendered = nav.querySelector(".carousel-nav__current");
+
+    const swiper = initSwiper(el, {}) as unknown as MockSwiper;
+    swiper.realIndex = 3;
+    slideChangeHandlers.forEach((handler) => handler());
+
+    const counter = nav.querySelector(".carousel-nav__counter") as HTMLElement;
+    expect(counter.querySelector(".carousel-nav__current")).toBe(prerendered);
+    expect(counter.textContent).toBe("04 / 05");
+  });
+
   it("calls onSlideChange even without a counter element in the DOM", () => {
     const el = buildCarousel(3);
     const onSlideChange = jest.fn();

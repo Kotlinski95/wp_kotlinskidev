@@ -57,19 +57,19 @@ function kotlinskidev_get_all_translations() {
 function kotlinskidev_get_navigation_translations() {
     return [
         'menu' => [
-            'toggle' => __('Toggle navigation menu', KOTLINSKIDEV_TEXT_DOMAIN),
-            'close' => __('Close menu', KOTLINSKIDEV_TEXT_DOMAIN),
-            'open' => __('Open menu', KOTLINSKIDEV_TEXT_DOMAIN),
+            'toggle' => __('Toggle navigation menu', 'kotlinskidev'),
+            'close' => __('Close menu', 'kotlinskidev'),
+            'open' => __('Open menu', 'kotlinskidev'),
         ],
         'breadcrumbs' => [
-            'home' => __('Home', KOTLINSKIDEV_TEXT_DOMAIN),
-            'you_are_here' => __('You are here:', KOTLINSKIDEV_TEXT_DOMAIN),
+            'home' => __('Home', 'kotlinskidev'),
+            'you_are_here' => __('You are here:', 'kotlinskidev'),
         ],
         'pagination' => [
-            'prev' => __('Previous', KOTLINSKIDEV_TEXT_DOMAIN),
-            'next' => __('Next', KOTLINSKIDEV_TEXT_DOMAIN),
-            'page' => __('Page', KOTLINSKIDEV_TEXT_DOMAIN),
-            'of' => __('of', KOTLINSKIDEV_TEXT_DOMAIN),
+            'prev' => __('Previous', 'kotlinskidev'),
+            'next' => __('Next', 'kotlinskidev'),
+            'page' => __('Page', 'kotlinskidev'),
+            'of' => __('of', 'kotlinskidev'),
         ]
     ];
 }
@@ -77,83 +77,83 @@ function kotlinskidev_get_navigation_translations() {
 function kotlinskidev_get_forms_translations() {
     return [
         'validation' => [
-            'required' => __('This field is required.', KOTLINSKIDEV_TEXT_DOMAIN),
-            'email_invalid' => __('Please enter a valid email address.', KOTLINSKIDEV_TEXT_DOMAIN),
-            'min_length' => __('Minimum length is %d characters.', KOTLINSKIDEV_TEXT_DOMAIN),
-            'max_length' => __('Maximum length is %d characters.', KOTLINSKIDEV_TEXT_DOMAIN),
+            'required' => __('This field is required.', 'kotlinskidev'),
+            'email_invalid' => __('Please enter a valid email address.', 'kotlinskidev'),
+            'min_length' => __('Minimum length is %d characters.', 'kotlinskidev'),
+            'max_length' => __('Maximum length is %d characters.', 'kotlinskidev'),
         ],
         'messages' => [
-            'sending' => __('Sending...', KOTLINSKIDEV_TEXT_DOMAIN),
-            'success' => __('Message sent successfully!', KOTLINSKIDEV_TEXT_DOMAIN),
-            'error' => __('An error occurred. Please try again.', KOTLINSKIDEV_TEXT_DOMAIN),
+            'sending' => __('Sending...', 'kotlinskidev'),
+            'success' => __('Message sent successfully!', 'kotlinskidev'),
+            'error' => __('An error occurred. Please try again.', 'kotlinskidev'),
         ],
         'buttons' => [
-            'submit' => __('Submit', KOTLINSKIDEV_TEXT_DOMAIN),
-            'send' => __('Send', KOTLINSKIDEV_TEXT_DOMAIN),
-            'cancel' => __('Cancel', KOTLINSKIDEV_TEXT_DOMAIN),
-            'save' => __('Save', KOTLINSKIDEV_TEXT_DOMAIN),
+            'submit' => __('Submit', 'kotlinskidev'),
+            'send' => __('Send', 'kotlinskidev'),
+            'cancel' => __('Cancel', 'kotlinskidev'),
+            'save' => __('Save', 'kotlinskidev'),
         ]
     ];
 }
 
 function kotlinskidev_get_general_translations() {
     return [
-        'loading' => __('Loading...', KOTLINSKIDEV_TEXT_DOMAIN),
-        'error' => __('Error', KOTLINSKIDEV_TEXT_DOMAIN),
-        'success' => __('Success', KOTLINSKIDEV_TEXT_DOMAIN),
-        'warning' => __('Warning', KOTLINSKIDEV_TEXT_DOMAIN),
-        'info' => __('Information', KOTLINSKIDEV_TEXT_DOMAIN),
-        'close' => __('Close', KOTLINSKIDEV_TEXT_DOMAIN),
-        'read_more' => __('Read more', KOTLINSKIDEV_TEXT_DOMAIN),
-        'read_less' => __('Read less', KOTLINSKIDEV_TEXT_DOMAIN),
-        'show_more' => __('Show more', KOTLINSKIDEV_TEXT_DOMAIN),
-        'show_less' => __('Show less', KOTLINSKIDEV_TEXT_DOMAIN),
+        'loading' => __('Loading...', 'kotlinskidev'),
+        'error' => __('Error', 'kotlinskidev'),
+        'success' => __('Success', 'kotlinskidev'),
+        'warning' => __('Warning', 'kotlinskidev'),
+        'info' => __('Information', 'kotlinskidev'),
+        'close' => __('Close', 'kotlinskidev'),
+        'read_more' => __('Read more', 'kotlinskidev'),
+        'read_less' => __('Read less', 'kotlinskidev'),
+        'show_more' => __('Show more', 'kotlinskidev'),
+        'show_less' => __('Show less', 'kotlinskidev'),
     ];
 }
 
 function kotlinskidev_get_accessibility_translations() {
     return [
-        'skip_to_content' => __('Skip to main content', KOTLINSKIDEV_TEXT_DOMAIN),
-        'scroll_to_top' => __('Scroll to top', KOTLINSKIDEV_TEXT_DOMAIN),
-        'external_link' => __('External link', KOTLINSKIDEV_TEXT_DOMAIN),
-        'new_window' => __('Opens in new window', KOTLINSKIDEV_TEXT_DOMAIN),
-        'download' => __('Download file', KOTLINSKIDEV_TEXT_DOMAIN),
-        'video_paused' => __('Video paused (Reduced motion mode)', KOTLINSKIDEV_TEXT_DOMAIN),
-        'play_anyway' => __('Play anyway', KOTLINSKIDEV_TEXT_DOMAIN),
+        'skip_to_content' => __('Skip to main content', 'kotlinskidev'),
+        'scroll_to_top' => __('Scroll to top', 'kotlinskidev'),
+        'external_link' => __('External link', 'kotlinskidev'),
+        'new_window' => __('Opens in new window', 'kotlinskidev'),
+        'download' => __('Download file', 'kotlinskidev'),
+        'video_paused' => __('Video paused (Reduced motion mode)', 'kotlinskidev'),
+        'play_anyway' => __('Play anyway', 'kotlinskidev'),
     ];
 }
 
 function kotlinskidev_get_cookie_consent_translations() {
     return [
-        'message' => __('This website uses cookies to ensure you get the best experience on our website.', KOTLINSKIDEV_TEXT_DOMAIN),
-        'accept' => __('Accept', KOTLINSKIDEV_TEXT_DOMAIN),
-        'decline' => __('Decline', KOTLINSKIDEV_TEXT_DOMAIN),
-        'learn_more' => __('Learn more', KOTLINSKIDEV_TEXT_DOMAIN),
-        'settings' => __('Cookie Settings', KOTLINSKIDEV_TEXT_DOMAIN),
+        'message' => __('This website uses cookies to ensure you get the best experience on our website.', 'kotlinskidev'),
+        'accept' => __('Accept', 'kotlinskidev'),
+        'decline' => __('Decline', 'kotlinskidev'),
+        'learn_more' => __('Learn more', 'kotlinskidev'),
+        'settings' => __('Cookie Settings', 'kotlinskidev'),
     ];
 }
 
 function kotlinskidev_get_lightbox_translations() {
     return [
-        'close' => __('Close lightbox', KOTLINSKIDEV_TEXT_DOMAIN),
-        'next' => __('Next image', KOTLINSKIDEV_TEXT_DOMAIN),
-        'prev' => __('Previous image', KOTLINSKIDEV_TEXT_DOMAIN),
-        'loading' => __('Loading image...', KOTLINSKIDEV_TEXT_DOMAIN),
-        'counter' => __('%1$d of %2$d', KOTLINSKIDEV_TEXT_DOMAIN),
+        'close' => __('Close lightbox', 'kotlinskidev'),
+        'next' => __('Next image', 'kotlinskidev'),
+        'prev' => __('Previous image', 'kotlinskidev'),
+        'loading' => __('Loading image...', 'kotlinskidev'),
+        'counter' => __('%1$d of %2$d', 'kotlinskidev'),
     ];
 }
 
 function kotlinskidev_get_scroll_animations_translations() {
     return [
-        'reveal' => __('Content revealed', KOTLINSKIDEV_TEXT_DOMAIN),
-        'animated' => __('Animation triggered', KOTLINSKIDEV_TEXT_DOMAIN),
+        'reveal' => __('Content revealed', 'kotlinskidev'),
+        'animated' => __('Animation triggered', 'kotlinskidev'),
     ];
 }
 
 function kotlinskidev_get_theme_switcher_translations() {
     return [
-        'lightMode' => __('Switch between dark and light mode (currently light mode)', KOTLINSKIDEV_TEXT_DOMAIN),
-        'darkMode' => __('Switch between dark and light mode (currently dark mode)', KOTLINSKIDEV_TEXT_DOMAIN),
+        'lightMode' => __('Switch between dark and light mode (currently light mode)', 'kotlinskidev'),
+        'darkMode' => __('Switch between dark and light mode (currently dark mode)', 'kotlinskidev'),
     ];
 }
 
