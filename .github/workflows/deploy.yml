@@ -205,6 +205,14 @@ jobs:
             --output /dev/null "https://$1/?deploy-smoke=$(date +%s)"
           REMOTE
 
+      - name: Purge Cloudflare and start the cache warm-up
+        if: steps.gate.outputs.skip != 'true'
+        continue-on-error: true
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ZONE_ID: ${{ secrets.CLOUDFLARE_ZONE_ID }}
+        run: bash .github/scripts/refresh-cache-warm.sh --purge
+
       - name: Roll back on failure
         if: failure() && steps.backup.outcome == 'success'
         run: |

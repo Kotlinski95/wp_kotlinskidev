@@ -105,11 +105,22 @@ Warming only helps while the files stay cached. On 2026-11-12 we found that stat
 - On the server (Frankfurt), the same sample: first run 238 seconds (5 of 6 pages and 231 of 244 files cold), second run 4 seconds with every request a `HIT`.
 - First full run on the server: 94 pages (77 cold) and 583 files (329 cold), 100 MB in 462 seconds. The server load average stayed below 0.3. The next 5-minute check printed `canary HIT age=1893s, still warm`.
 
+## Run it from GitHub
+
+Two workflows install the current `scripts/cache-warm.mjs` on the server (`/usr/local/bin/kotlinskidev-cache-warm.mjs`) and start a full warm-up in the background as `www-data`. They both go through `.github/scripts/refresh-cache-warm.sh` and need no AWS console.
+
+- **Deploy:** the last step of `deploy.yml` purges the whole Cloudflare cache, then starts the warm-up. The step has `continue-on-error`, so a failure here never rolls back a deploy.
+- **Manual:** GitHub, Actions, `Cache warm-up`, Run workflow. The `purge` option (on by default) purges Cloudflare first.
+
+The purge needs two repository secrets in the `production` environment: `CLOUDFLARE_API_TOKEN` (permission Zone, Cache Purge, this zone only) and `CLOUDFLARE_ZONE_ID`. Without them the workflows still install the script and warm, and print a warning instead of purging.
+
+Follow a run on the server with `tail -f /var/log/kotlinskidev-cache-warm.log`.
+
 ## Open items
 
 0. Around 2 to 3 hours after 2026-11-12 11:00 UTC, check that the `expired` and `revalidated` counts for static files in Cloudflare's cache analytics have dropped.
 1. Check the log after the first 1 a.m. run (`tail -n 8 /var/log/kotlinskidev-cache-warm.log`). A warm run should take well under a minute.
 2. After every deploy the hashed chunk URLs change, so run `sudo -u www-data /usr/local/bin/kotlinskidev-cache-warm.mjs --mode full` once the deploy finishes. The 5-minute check does not notice a deploy, because the homepage stays cached.
 3. Test the purge detection once: purge only the homepage URL in Cloudflare (or all of the cache at a quiet time) and confirm the log shows `warming` within 5 minutes.
-4. Optional: ship the script with the deploy and start the warm-up at the end of the deploy workflow, so a deploy does not wait for the next check.
+4. Done: the deploy workflow and the manual `Cache warm-up` workflow now install the script and start the warm-up (see "Run it from GitHub").
 5. Optional: turn off the Super Page Cache preloader if it duplicates this script (it fetches only pages, not media).
