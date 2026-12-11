@@ -5,6 +5,7 @@ const MiniCssExtractPlugin = require("mini-css-extract-plugin");
 const DependencyExtractionWebpackPlugin = require("@wordpress/dependency-extraction-webpack-plugin");
 const RtlCssPlugin = require("@wordpress/scripts/plugins/rtlcss-webpack-plugin");
 const NestedRtlCssPlugin = require("./bin/webpack/nested-rtlcss-plugin");
+const ChunkManifestPlugin = require("./bin/webpack/chunk-manifest-plugin");
 
 const srcDir = path.resolve(process.cwd(), "src");
 const blocksDir = path.join(srcDir, "blocks");
@@ -103,6 +104,7 @@ const nestedOutputPlugins = defaults.plugins
     }),
     new NestedRtlCssPlugin(),
     new DropCssOnlyScriptsPlugin(),
+    new ChunkManifestPlugin(),
     new DependencyExtractionWebpackPlugin({ outputFilename: "js/[name].asset.php" }),
   ]);
 

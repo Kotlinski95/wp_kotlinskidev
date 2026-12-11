@@ -75,6 +75,7 @@ kotlinskidev/
 │   ├── button-style-variants.php               # register_block_style()s the Style variants onto core/button, kotlinskidev/content-tabs-nav-link and kotlinskidev/translated-text; the variant names come from src/button-style-variants.json and their CSS from src/styles/button-variations.scss (loaded on demand through the src/block-styles.json registry), so theme.json no longer carries styles.blocks.core/button.variations
 │   ├── breakpoints.php                         # central breakpoint values, exposed to editor + front end
 │   ├── cache.php                               # build-fingerprint/transient cache manager — must load first
+│   ├── rest-routes.php                         # KOTLINSKIDEV_REST_NAMESPACE and the route-name constants shared by every register_rest_route() call
 │   ├── canvas/                                  # all canvas-background PHP, consolidated (one of two subfolders in an otherwise-flat functions/ directory, alongside background-effects/)
 │   │   ├── enqueue.php                          # kotlinskidev_post_has_canvas_scene_blocks() recursively scans the queried post's parse_blocks() output for any canvasSceneId attribute > 0, cached in a kotlinskidev_canvas_bg_present_{post_id}_{modified} transient (cloned from deferred-block-assets.php's above-fold scanner); only then enqueues the canvas-background-init build entry, so the engine never ships on pages that don't use the feature
 │   │   ├── render.php                           # render_block filter: absint()s $block['attrs']['canvasSceneId'], resolves it via kotlinskidev_render_canvas_background_markup() (scene.php), and injects the resulting <div class="kt-canvas-bg" data-canvas-recipe="..."> as the wrapper's first child via a generic anchor-based preg_replace_callback (works regardless of the consuming block's own wrapper tag name) — never baked into saved content via blocks.getSaveContent.extraProps, so editing a scene later propagates to every page using it without a re-save. Also appends an optional <div class="kt-canvas-scrim"> right after it when $block['attrs']['canvasScrim'] is true, via kotlinskidev_render_canvas_scrim_markup() — a per-block-instance (not per-scene) semi-transparent overlay for keeping text readable over a busy animation, color/opacity sanitized the same way as a layer's own params
@@ -143,7 +144,7 @@ kotlinskidev/
 │   ├── live-link-https.php                     # local env + Local Live Link tunnel (X-Original-Host) only: output buffer on template_redirect upgrading http:// to https:// for the local/tunnel hosts
 │   ├── page-loader.php                         # renders page-loader markup on wp_body_open
 │   ├── view-transitions.php                    # inline <style id="kt-view-transitions"> on wp_head priority 1 (front end only): @view-transition navigation:auto, no named elements on purpose (the header and the mobile footer nav crossfade with the page: view-transition-name makes an element a backdrop root, which killed the blur of the header's ::after pill), 180ms root crossfade, html.kt-vt hides #page-loader — all under @supports + prefers-reduced-motion:no-preference
-│   ├── page-view-tracking.php                  # AJAX view tracking (plus uncached fresh-nonce endpoint) + Popular Pages query source
+│   ├── page-view-tracking.php                  # Page-view REST beacon route (throttled per visitor and post) + Popular Pages query source
 │   ├── patterns.php                            # registers 4 custom pattern categories
 │   ├── polylang-accessibility.php              # a11y fixes for Polylang language-switcher markup
 │   ├── polylang-content-resolution.php         # wp_navigation/wp_block/kt_modal/kt_project_card/kt_certificate Polylang-translatable; kotlinskidev_resolve_translatable_post() resolves by slug (wp_navigation/wp_block), kotlinskidev_resolve_translatable_post_id() resolves by post ID (kt_project_card, kt_certificate — called from functions/project-card.php and functions/certificate.php so a fixed embed shows the current language's translation)
@@ -1143,7 +1144,7 @@ kotlinskidev/
 │   │   │   ├── background-inert.ts                   # background inert module
 │   │   │   ├── focus-trap.ts                         # focus trap module
 │   │   │   └── scroll-guard.ts                       # scroll guard module
-│   │   ├── page-views.ts                       # posts page-view AJAX beacon on scroll/visibility-change, with a freshly fetched nonce
+│   │   ├── page-views.ts                       # sends a nonce-free page-view beacon after consent and engagement (scroll, dwell time or 10 s)
 │   │   ├── recently-viewed.ts                  # loaded on idle by index.ts; records singular post/page views (title/URL/og:image/og:description/article:published_time + single-post-vs-page type) to localStorage kt_recently_viewed, capped at 6, excludes search/404; renders into #kt-recently-viewed as real kt-post-card-grid__card DOM nodes (same markup as functions/post-card-renderer.php's kotlinskidev_render_post_card(), built client-side since this data only exists in localStorage) so Recently Viewed matches Popular Content's card styling exactly, into the .kt-post-card-grid populated by functions/search-page-dynamic-blocks.php's Popular Content section
 │   │   ├── recently-viewed/                          # modules split out of the entry file by the clean-code pass (Phase 3)
 │   │   │   ├── card.ts                               # card module
@@ -1302,6 +1303,7 @@ kotlinskidev/
 │   │   ├── in-view-band.ts                     # readInViewBandConfig()/bandRootMargin()/observeCentreBand() — shared centre-band settings (window.kotlinskiTheme.inViewBand) and exclusive centre-most IntersectionObserver (sticky: holds the active element across empty bands, debounced 150 ms switch, clears on leaving the viewport via a second observer) used by in-view-hover.ts and feature-card-canvas
 │   │   ├── in-view-band.test.ts
 │   │   ├── responsive-media.ts                 # currentDevice() and applyResponsiveVideo(): picks the video source/poster for the viewport from data-kt-src-*/data-kt-poster-*
+│   │   ├── rest.ts                             # REST_NAMESPACE and restPath() — the only place a REST path may be written in src/ (ESLint enforces it)
 │   │   ├── webpack-public-path.ts              # sets __webpack_public_path__ from window.kotlinskiTheme.themeUrl so async chunks (the shared Swiper chunk) resolve against the theme build folder even when Asset CleanUp serves the page script from its cache folder
 │   │   ├── carousel/
 │   │   │   ├── CarouselPanel.tsx               # shared carousel settings InspectorControls panel

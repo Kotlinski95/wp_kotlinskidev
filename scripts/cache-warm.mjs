@@ -2,6 +2,7 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname } from 'node:path';
 import { parseArgs } from 'node:util';
+import { pathToFileURL } from 'node:url';
 
 const STATE_FILE = '/var/lib/kotlinskidev-cache-warm/last-run';
 const USER_AGENT =
@@ -12,6 +13,8 @@ const ASSET_EXTENSIONS = new Set([
 ]);
 const ASSET_PATH_PREFIXES = ['/wp-content/', '/wp-includes/'];
 const REQUEST_TIMEOUT_MS = 90_000;
+const BUILD_PATH = '/wp-content/themes/kotlinskidev/build/';
+const EXTRA_PATHS = ['/manifest.json'];
 
 const HTML_ENTITIES = { amp: '&', '#038': '&', quot: '"', '#39': "'" };
 
@@ -148,6 +151,27 @@ async function warmAssets(initialAssets, workers, base) {
 	return results;
 }
 
+export function chunkManifestUrls(manifest, base) {
+	const files = Array.isArray(manifest?.files) ? manifest.files : [];
+	return files
+		.filter((file) => typeof file === 'string' && /\.(js|css)(\?|$)/.test(file) && !file.includes('..'))
+		.map((file) => new URL(`${BUILD_PATH}${file}`, base).href);
+}
+
+async function lazyChunkUrls(base) {
+	const response = await fetchUrl(`${base}${BUILD_PATH}chunk-manifest.json?warm=${Date.now()}`, { keepBody: true });
+	if (response.status !== 200) {
+		console.log(`chunk manifest status ${response.status}, lazy chunks not warmed`);
+		return [];
+	}
+	try {
+		return chunkManifestUrls(JSON.parse(response.body), base);
+	} catch {
+		console.log('chunk manifest unreadable, lazy chunks not warmed');
+		return [];
+	}
+}
+
 function summarize(label, results) {
 	const counts = {};
 	for (const result of results) {
@@ -181,6 +205,10 @@ async function runFull({ base, workers, delayMs, limit }) {
 			pages = pages.concat(more.results);
 			for (const asset of more.assets) assets.add(asset);
 		}
+	}
+	if (!limit) {
+		for (const url of await lazyChunkUrls(base)) assets.add(url);
+		for (const path of EXTRA_PATHS) assets.add(`${base}${path}`);
 	}
 	const assetResults = await warmAssets(assets, workers, base);
 	console.log(summarize('pages', pages));
@@ -243,4 +271,4 @@ async function main() {
 	return exitCode;
 }
 
-process.exit(await main());
+if (import.meta.url === pathToFileURL(process.argv[1]).href) process.exit(await main());

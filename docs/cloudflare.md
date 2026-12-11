@@ -180,7 +180,7 @@ Because the edge now keeps unversioned files for up to a year, a file replaced a
 
 **Our setting:** Ruleset `default` (`http_ratelimit`, id `5ddfe13337b94a398233efa5c4d8f1be`). Free plan: 1 rule, 10 s window, 10 s block.
 
-- 40 requests per 10 s per IP and data center on `admin-ajax.php`, `admin-post.php` and `/wp-json/*`. The page-view tracker calls `admin-ajax.php` on every page, so the limit must stay generous. Query-string matching (`?s=`) needs a paid plan.
+- 40 requests per 10 s per IP and data center on `admin-ajax.php`, `admin-post.php` and `/wp-json/*`. The page-view tracker now sends one beacon to `/wp-json/kotlinskidev/v1/page-view` per visitor, post and day, after statistics consent. Query-string matching (`?s=`) needs a paid plan.
 
 ### Bots
 

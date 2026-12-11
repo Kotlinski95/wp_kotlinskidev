@@ -12,6 +12,7 @@ import { Popover, SelectControl, Button, Notice } from "@wordpress/components";
 import apiFetch from "@wordpress/api-fetch";
 import { addQueryArgs } from "@wordpress/url";
 import { __ } from "@wordpress/i18n";
+import { restPath } from "@utils/rest";
 
 export const OFFER_FORMAT = "kotlinskidev/offer-value" as const;
 
@@ -118,12 +119,12 @@ export function insertOfferValue(
 }
 
 export function fetchOffers(): Promise<OfferSummary[]> {
-  return apiFetch<OfferSummary[]>({ path: "/kotlinskidev/v1/offers" });
+  return apiFetch<OfferSummary[]>({ path: restPath("/offers") });
 }
 
 export function fetchOfferValue(selection: OfferSelection): Promise<OfferValueResponse> {
   return apiFetch<OfferValueResponse>({
-    path: addQueryArgs("/kotlinskidev/v1/offer-value", {
+    path: addQueryArgs(restPath("/offer-value"), {
       offer: selection.offer,
       variant: selection.variant,
       field: selection.field,
