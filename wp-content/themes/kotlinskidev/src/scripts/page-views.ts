@@ -21,7 +21,6 @@ declare global {
   }
 }
 
-const DEFAULT_REST_URL = "/wp-json/kotlinskidev/v1/page-view";
 const POST_ID_BODY_CLASS_PREFIXES = ["postid-", "page-id-"];
 const POST_ID_BODY_CLASS_PATTERN = /^(postid-|page-id-)/;
 const STATISTICS_CONSENT_CATEGORY = "statistics";
@@ -141,7 +140,8 @@ function scheduleEngagementTracking(tracker: PageViewTracker): void {
 }
 
 function initPageViewTracking(): void {
-  if (!window.kotlinskidev_ajax) {
+  const restUrl = window.kotlinskidev_ajax?.restUrl;
+  if (!restUrl) {
     return;
   }
 
@@ -152,7 +152,7 @@ function initPageViewTracking(): void {
 
   const tracker: PageViewTracker = {
     postId,
-    restUrl: window.kotlinskidev_ajax?.restUrl || DEFAULT_REST_URL,
+    restUrl,
     statisticsConsentGranted: false,
     isTrackPending: false,
   };

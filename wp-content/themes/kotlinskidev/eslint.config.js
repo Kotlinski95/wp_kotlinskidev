@@ -102,6 +102,25 @@ module.exports = [
     },
   },
   {
+    files: ["src/**/*.{ts,tsx}"],
+    ignores: ["src/**/*.test.{ts,tsx}", "src/**/*.stories.{ts,tsx}", "src/utils/rest.ts"],
+    rules: {
+      "no-restricted-syntax": [
+        "error",
+        {
+          selector: "Literal[value=/wp-json|kotlinskidev\\/v1/]",
+          message:
+            "Do not hardcode REST paths. Use restPath() from @utils/rest, or the URL localized by PHP.",
+        },
+        {
+          selector: "TemplateElement[value.raw=/wp-json|kotlinskidev\\/v1/]",
+          message:
+            "Do not hardcode REST paths. Use restPath() from @utils/rest, or the URL localized by PHP.",
+        },
+      ],
+    },
+  },
+  {
     files: ["src/utils/webpack-public-path.ts"],
     rules: {
       camelcase: "off",

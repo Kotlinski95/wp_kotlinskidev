@@ -3,7 +3,7 @@ const REST_URL = "/wp-json/kotlinskidev/v1/page-view";
 const sendBeacon = jest.fn<boolean, [string, URLSearchParams]>();
 const fetchMock = jest.fn();
 
-function setAjaxGlobal(restUrl: string | undefined = REST_URL) {
+function setAjaxGlobal(restUrl: string | null = REST_URL) {
   (window as unknown as { kotlinskidev_ajax?: unknown }).kotlinskidev_ajax = restUrl
     ? { restUrl }
     : {};
@@ -180,14 +180,15 @@ describe("page-views.ts", () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
-  it("falls back to the default REST url when the page config has none", () => {
-    setAjaxGlobal(undefined);
+  it("does nothing when the page config has no REST url", () => {
+    setAjaxGlobal(null);
     loadWithPostId(13);
     grantStatisticsConsent();
 
     jest.advanceTimersByTime(10000);
 
-    expect(sendBeacon.mock.calls[0][0]).toBe("/wp-json/kotlinskidev/v1/page-view");
+    expect(sendBeacon).not.toHaveBeenCalled();
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 
   it("falls back to a keepalive fetch when the browser refuses the beacon", () => {

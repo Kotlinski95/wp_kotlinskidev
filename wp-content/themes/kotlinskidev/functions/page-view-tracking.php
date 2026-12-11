@@ -1,12 +1,14 @@
 <?php
 
+require_once __DIR__ . '/rest-routes.php';
+
 const KOTLINSKIDEV_PAGE_VIEW_THROTTLE_SECONDS = 43200;
 
 function kotlinskidev_localize_page_view_data()
 {
     if (is_single() || is_page()) {
         wp_localize_script('wp-typescript', 'kotlinskidev_ajax', array(
-            'restUrl' => rest_url('kotlinskidev/v1/page-view')
+            'restUrl' => rest_url(KOTLINSKIDEV_REST_NAMESPACE . KOTLINSKIDEV_REST_ROUTE_PAGE_VIEW)
         ));
     }
 }
@@ -76,7 +78,7 @@ function kotlinskidev_rest_track_page_view(WP_REST_Request $request)
 
 function kotlinskidev_register_page_view_route()
 {
-    register_rest_route('kotlinskidev/v1', '/page-view', array(
+    register_rest_route(KOTLINSKIDEV_REST_NAMESPACE, KOTLINSKIDEV_REST_ROUTE_PAGE_VIEW, array(
         'methods' => 'POST',
         'callback' => 'kotlinskidev_rest_track_page_view',
         'permission_callback' => '__return_true',

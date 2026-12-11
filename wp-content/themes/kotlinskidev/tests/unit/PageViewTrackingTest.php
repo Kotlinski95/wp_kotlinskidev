@@ -190,8 +190,8 @@ describe('beacon page view recording', function () {
 
         kotlinskidev_register_page_view_route();
 
-        expect($captured[0])->toBe('kotlinskidev/v1');
-        expect($captured[1])->toBe('/page-view');
+        expect($captured[0])->toBe(KOTLINSKIDEV_REST_NAMESPACE);
+        expect($captured[1])->toBe(KOTLINSKIDEV_REST_ROUTE_PAGE_VIEW);
         expect($captured[2]['methods'])->toBe('POST');
         expect($captured[2]['permission_callback'])->toBe('__return_true');
         expect($captured[2]['args']['post_id']['required'])->toBeTrue();

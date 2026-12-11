@@ -22,6 +22,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Changed
 
+- REST namespace and route names now live in `functions/rest-routes.php` and `src/utils/rest.ts`, and the page-view script reads its URL only from the value PHP localizes. An ESLint rule fails the build if a source file hardcodes `wp-json` or `kotlinskidev/v1`.
 - The page-view counter now sends one `sendBeacon` POST to a new REST route, `/wp-json/kotlinskidev/v1/page-view`, instead of fetching a nonce and posting through `admin-ajax.php`. The server counts a post only if it is published and public, and only once per visitor, post and 12 hours.
 
 ### Added

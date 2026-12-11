@@ -1,4 +1,6 @@
 <?php
+require_once dirname( __DIR__ ) . '/rest-routes.php';
+
 function kotlinskidev_offer_rest_value( WP_REST_Request $request ): array {
 	$lang     = (string) ( $request->get_param( 'lang' ) ?: kotlinskidev_offer_current_lang() );
 	$resolved = kotlinskidev_offer_resolve(
@@ -40,7 +42,7 @@ function kotlinskidev_offer_rest_permission(): bool {
 }
 
 function kotlinskidev_register_offer_routes(): void {
-	register_rest_route( 'kotlinskidev/v1', '/offer-value', [
+	register_rest_route( KOTLINSKIDEV_REST_NAMESPACE, KOTLINSKIDEV_REST_ROUTE_OFFER_VALUE, [
 		'methods'             => 'GET',
 		'callback'            => 'kotlinskidev_offer_rest_value',
 		'permission_callback' => 'kotlinskidev_offer_rest_permission',
@@ -52,7 +54,7 @@ function kotlinskidev_register_offer_routes(): void {
 		],
 	] );
 
-	register_rest_route( 'kotlinskidev/v1', '/offers', [
+	register_rest_route( KOTLINSKIDEV_REST_NAMESPACE, KOTLINSKIDEV_REST_ROUTE_OFFERS, [
 		'methods'             => 'GET',
 		'callback'            => 'kotlinskidev_offer_rest_list',
 		'permission_callback' => 'kotlinskidev_offer_rest_permission',
