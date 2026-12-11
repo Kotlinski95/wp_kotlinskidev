@@ -18,6 +18,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 *Nothing yet.*
 
+## [2.9.3] — 2026-12-11
+
+### Fixed
+
+- The page-view counter no longer calls `admin-ajax.php` for a fresh nonce while the page loads. The nonce is now requested only when a consented, engaged view is about to be counted, so the uncached PHP request no longer holds the `load` event.
+- Feature card canvases no longer fetch their runtime as a separate chunk before the variant chunk. The runtime now ships inside the block's view script, so a card needs one request instead of a two-step chain, which matters most when the lazy chunks are not cached at the visitor's Cloudflare data center.
+
 ## [2.9.2] — 2026-12-10
 
 ### Security

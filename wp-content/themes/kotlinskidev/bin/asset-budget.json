@@ -4,8 +4,7 @@
     "build/css/main.css": 88000,
     "build/js/main.js": 60000,
     "build/js/swiper.js": 140000,
-    "build/js/feature-card-canvas-init.js": 6300,
-    "build/js/feature-card-canvas-runtime.js": 16640,
+    "build/js/feature-card-canvas-init.js": 21600,
     "build/js/speed-dial-init.js": 4096,
     "build/css/style-speed-dial.css": 9728
   },

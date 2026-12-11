@@ -113,7 +113,7 @@ function sendPageViewOncePerDay(tracker: PageViewTracker): void {
   }
 
   localStorage.setItem(storageKey, "1");
-  postPageView(tracker);
+  void refreshNonce(tracker).then(() => postPageView(tracker));
 }
 
 function trackPageViewWhenConsented(tracker: PageViewTracker): void {
@@ -187,10 +187,6 @@ function initPageViewTracking(): void {
     statisticsConsentGranted: false,
     isTrackPending: false,
   };
-
-  if (!localStorage.getItem(buildStorageKey(postId))) {
-    void refreshNonce(tracker);
-  }
 
   listenForStatisticsConsent(tracker);
   scheduleEngagementTracking(tracker);

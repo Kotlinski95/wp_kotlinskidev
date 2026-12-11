@@ -1,10 +1,7 @@
 import "@utils/webpack-public-path";
-import type * as Runtime from "./runtime";
+import { mountFeatureCanvas, type FeatureCanvasHandle } from "./runtime";
 
-const handles = new WeakMap<HTMLElement, Promise<Runtime.FeatureCanvasHandle>>();
-
-const loadRuntime = (): Promise<typeof Runtime> =>
-  import(/* webpackChunkName: "feature-card-canvas-runtime" */ "./runtime");
+const handles = new WeakMap<HTMLElement, FeatureCanvasHandle>();
 
 const init = (): void => {
   const hosts = document.querySelectorAll<HTMLElement>(".kt-feature-canvas[data-variant]");
@@ -18,19 +15,12 @@ const init = (): void => {
         const host = entry.target as HTMLElement;
         const existing = handles.get(host);
         if (existing) {
-          existing
-            .then((handle) => handle.setVisible(entry.isIntersecting))
-            .catch((error) => console.error("feature-card-canvas: runtime failed", error));
+          existing.setVisible(entry.isIntersecting);
           return;
         }
-        if (!entry.isIntersecting) {
-          return;
+        if (entry.isIntersecting) {
+          handles.set(host, mountFeatureCanvas(host));
         }
-        const mounted = loadRuntime().then((runtime) => runtime.mountFeatureCanvas(host));
-        handles.set(host, mounted);
-        mounted.catch((error) =>
-          console.error("feature-card-canvas: failed to load runtime", error)
-        );
       });
     },
     { rootMargin: "200px 0px" }
