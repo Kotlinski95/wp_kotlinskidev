@@ -17,10 +17,35 @@ fi
 
 scp -i ~/.ssh/deploy_key scripts/cache-warm.mjs "$SSH_USER@$SSH_HOST:/tmp/kotlinskidev-cache-warm.mjs"
 
-ssh -i ~/.ssh/deploy_key "$SSH_USER@$SSH_HOST" bash -s <<'REMOTE'
+output_file="$(mktemp)"
+
+ssh -i ~/.ssh/deploy_key "$SSH_USER@$SSH_HOST" bash -s <<'REMOTE' | tee "$output_file"
 set -euo pipefail
+log=/var/log/kotlinskidev-cache-warm.log
 sudo install -o root -g root -m 755 /tmp/kotlinskidev-cache-warm.mjs /usr/local/bin/kotlinskidev-cache-warm.mjs
 rm -f /tmp/kotlinskidev-cache-warm.mjs
+start=$(wc -l < "$log")
 sudo -u www-data bash -c 'NODE_NO_WARNINGS=1 nohup flock -n /tmp/kotlinskidev-cache-warm.lock /usr/bin/node /usr/local/bin/kotlinskidev-cache-warm.mjs --mode full >> /var/log/kotlinskidev-cache-warm.log 2>&1 < /dev/null &'
+for _ in $(seq 1 90); do
+  sleep 5
+  if [ "$(tail -n +"$((start + 1))" "$log" | grep -c '^done in')" -gt 0 ]; then
+    break
+  fi
+done
+tail -n +"$((start + 1))" "$log"
 REMOTE
-echo "Cache warm-up started on the server. Follow it with: tail -f /var/log/kotlinskidev-cache-warm.log"
+
+if grep -q '^done in' "$output_file"; then
+  echo "Cache warm-up finished."
+else
+  echo "::warning::The warm-up did not report completion within 7.5 minutes. Another run may hold the lock, or it is still running. Check /var/log/kotlinskidev-cache-warm.log on the server."
+fi
+
+grep '^failed:' "$output_file" | while read -r line; do echo "::warning::$line"; done
+
+{
+  echo "### Cache warm-up"
+  echo '```text'
+  cat "$output_file"
+  echo '```'
+} >> "${GITHUB_STEP_SUMMARY:-/dev/null}"

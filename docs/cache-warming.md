@@ -114,7 +114,7 @@ Two workflows install the current `scripts/cache-warm.mjs` on the server (`/usr/
 
 The purge needs two repository secrets in the `production` environment: `CLOUDFLARE_API_TOKEN` (permission Zone, Cache Purge, this zone only) and `CLOUDFLARE_ZONE_ID`. Without them the workflows still install the script and warm, and print a warning instead of purging.
 
-Follow a run on the server with `tail -f /var/log/kotlinskidev-cache-warm.log`.
+Both workflows wait for the warm-up to finish (up to 7.5 minutes) and print the run's log lines, with the HIT and MISS counts, data volume, slowest request and duration, in the step log and on the run's Summary page. Files that failed show as warnings. The same lines are in `/var/log/kotlinskidev-cache-warm.log` on the server.
 
 ## Open items
 
