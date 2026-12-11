@@ -1,0 +1,78 @@
+name: Cache warm-up
+
+on:
+  workflow_dispatch:
+    inputs:
+      purge:
+        description: Purge the whole Cloudflare cache before warming
+        type: boolean
+        default: true
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  warm:
+    name: Update and run the warm-up script
+    runs-on: ubuntu-latest
+    environment: production
+    timeout-minutes: 10
+    env:
+      SSH_HOST: ${{ vars.SSH_HOST }}
+      SSH_USER: ${{ vars.SSH_USER }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+
+      - name: Open SSH port for runner IP
+        id: port
+        run: |
+          runner_ip=$(curl -fsS https://checkip.amazonaws.com | tr -d '[:space:]')
+          echo "runner_ip=$runner_ip" >> "$GITHUB_OUTPUT"
+          aws lightsail open-instance-public-ports \
+            --instance-name "${{ vars.LIGHTSAIL_INSTANCE_NAME }}" \
+            --port-info "fromPort=22,toPort=22,protocol=tcp,cidrs=${runner_ip}/32"
+
+      - name: Configure SSH
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+          SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
+        run: |
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 644 ~/.ssh/known_hosts
+
+      - name: Update the script and start the warm-up
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ZONE_ID: ${{ secrets.CLOUDFLARE_ZONE_ID }}
+          PURGE: ${{ inputs.purge }}
+        run: |
+          if [[ "$PURGE" == "true" ]]; then
+            bash .github/scripts/refresh-cache-warm.sh --purge
+          else
+            bash .github/scripts/refresh-cache-warm.sh
+          fi
+
+      - name: Close SSH port
+        if: always() && steps.port.outcome == 'success'
+        run: |
+          aws lightsail close-instance-public-ports \
+            --instance-name "${{ vars.LIGHTSAIL_INSTANCE_NAME }}" \
+            --port-info "fromPort=22,toPort=22,protocol=tcp,cidrs=${{ steps.port.outputs.runner_ip }}/32"
