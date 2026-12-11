@@ -143,7 +143,7 @@ kotlinskidev/
 │   ├── live-link-https.php                     # local env + Local Live Link tunnel (X-Original-Host) only: output buffer on template_redirect upgrading http:// to https:// for the local/tunnel hosts
 │   ├── page-loader.php                         # renders page-loader markup on wp_body_open
 │   ├── view-transitions.php                    # inline <style id="kt-view-transitions"> on wp_head priority 1 (front end only): @view-transition navigation:auto, no named elements on purpose (the header and the mobile footer nav crossfade with the page: view-transition-name makes an element a backdrop root, which killed the blur of the header's ::after pill), 180ms root crossfade, html.kt-vt hides #page-loader — all under @supports + prefers-reduced-motion:no-preference
-│   ├── page-view-tracking.php                  # AJAX view tracking (plus uncached fresh-nonce endpoint) + Popular Pages query source
+│   ├── page-view-tracking.php                  # Page-view REST beacon route (throttled per visitor and post) + Popular Pages query source
 │   ├── patterns.php                            # registers 4 custom pattern categories
 │   ├── polylang-accessibility.php              # a11y fixes for Polylang language-switcher markup
 │   ├── polylang-content-resolution.php         # wp_navigation/wp_block/kt_modal/kt_project_card/kt_certificate Polylang-translatable; kotlinskidev_resolve_translatable_post() resolves by slug (wp_navigation/wp_block), kotlinskidev_resolve_translatable_post_id() resolves by post ID (kt_project_card, kt_certificate — called from functions/project-card.php and functions/certificate.php so a fixed embed shows the current language's translation)
@@ -1143,7 +1143,7 @@ kotlinskidev/
 │   │   │   ├── background-inert.ts                   # background inert module
 │   │   │   ├── focus-trap.ts                         # focus trap module
 │   │   │   └── scroll-guard.ts                       # scroll guard module
-│   │   ├── page-views.ts                       # posts page-view AJAX beacon on scroll/visibility-change, with a freshly fetched nonce
+│   │   ├── page-views.ts                       # sends a nonce-free page-view beacon after consent and engagement (scroll, dwell time or 10 s)
 │   │   ├── recently-viewed.ts                  # loaded on idle by index.ts; records singular post/page views (title/URL/og:image/og:description/article:published_time + single-post-vs-page type) to localStorage kt_recently_viewed, capped at 6, excludes search/404; renders into #kt-recently-viewed as real kt-post-card-grid__card DOM nodes (same markup as functions/post-card-renderer.php's kotlinskidev_render_post_card(), built client-side since this data only exists in localStorage) so Recently Viewed matches Popular Content's card styling exactly, into the .kt-post-card-grid populated by functions/search-page-dynamic-blocks.php's Popular Content section
 │   │   ├── recently-viewed/                          # modules split out of the entry file by the clean-code pass (Phase 3)
 │   │   │   ├── card.ts                               # card module

@@ -113,43 +113,87 @@ it('rewires the page-views orderby to a numeric meta sort in the admin', functio
     ]);
 });
 
-class KotlinskidevTestWpDieException extends Exception
-{
-}
-
-it('halts with a security error when the nonce is missing or invalid', function () {
-    $_POST = [];
-    Functions\when('wp_verify_nonce')->justReturn(false);
-    Functions\when('wp_die')->alias(function ($message) {
-        throw new KotlinskidevTestWpDieException($message);
+describe('beacon page view recording', function () {
+    beforeEach(function () {
+        Functions\when('wp_salt')->justReturn('salt');
+        Functions\when('current_time')->justReturn('2026-12-11 10:00:00');
+        $_SERVER['REMOTE_ADDR'] = '203.0.113.7';
+        $_SERVER['HTTP_USER_AGENT'] = 'TestAgent/1.0';
     });
 
-    expect(fn () => kotlinskidev_handle_page_view_tracking())
-        ->toThrow(KotlinskidevTestWpDieException::class, 'Security check failed');
-});
+    afterEach(function () {
+        unset($_SERVER['REMOTE_ADDR'], $_SERVER['HTTP_USER_AGENT']);
+    });
 
-it('reports an error for an invalid or missing post id', function () {
-    $_POST = ['nonce' => 'valid', 'post_id' => 0];
-    Functions\when('wp_verify_nonce')->justReturn(true);
-    Functions\expect('wp_send_json_error')->once()->with('Invalid post ID');
-    Functions\expect('update_post_meta')->never();
+    it('counts a published viewable post once and stores the throttle marker', function () {
+        $stored = [];
+        Functions\when('get_post')->justReturn((object) ['post_status' => 'publish', 'post_type' => 'page']);
+        Functions\when('is_post_type_viewable')->justReturn(true);
+        Functions\when('get_transient')->justReturn(false);
+        Functions\when('set_transient')->alias(function ($key, $value, $ttl) use (&$stored) {
+            $stored['transient'] = [$key, $ttl];
+            return true;
+        });
+        Functions\when('get_post_meta')->justReturn('4');
+        Functions\when('update_post_meta')->alias(function ($id, $key, $value) use (&$stored) {
+            $stored[$key] = $value;
+            return true;
+        });
 
-    kotlinskidev_handle_page_view_tracking();
-});
+        expect(kotlinskidev_record_page_view(12))->toBeTrue();
+        expect($stored['_kotlinskidev_page_views'])->toBe(5);
+        expect($stored['_kotlinskidev_last_viewed'])->toBe('2026-12-11 10:00:00');
+        expect($stored['transient'][1])->toBe(KOTLINSKIDEV_PAGE_VIEW_THROTTLE_SECONDS);
+    });
 
-it('increments the view count and records the last-viewed time for a valid post', function () {
-    $_POST = ['nonce' => 'valid', 'post_id' => 7];
-    Functions\when('wp_verify_nonce')->justReturn(true);
-    Functions\when('get_post')->justReturn((object) ['ID' => 7]);
-    Functions\when('get_post_meta')->justReturn('4');
-    Functions\when('current_time')->justReturn('2026-01-01 00:00:00');
-    Functions\expect('update_post_meta')
-        ->once()
-        ->with(7, '_kotlinskidev_page_views', 5);
-    Functions\expect('update_post_meta')
-        ->once()
-        ->with(7, '_kotlinskidev_last_viewed', '2026-01-01 00:00:00');
-    Functions\expect('wp_send_json_success')->once()->with(['views' => 5, 'post_id' => 7]);
+    it('does not count the same visitor and post again inside the throttle window', function () {
+        Functions\when('get_post')->justReturn((object) ['post_status' => 'publish', 'post_type' => 'page']);
+        Functions\when('is_post_type_viewable')->justReturn(true);
+        Functions\when('get_transient')->justReturn(1);
+        Functions\expect('update_post_meta')->never();
 
-    kotlinskidev_handle_page_view_tracking();
+        expect(kotlinskidev_record_page_view(12))->toBeFalse();
+    });
+
+    it('ignores posts that do not exist, are not published or are not public', function () {
+        Functions\expect('update_post_meta')->never();
+
+        Functions\when('get_post')->justReturn(null);
+        expect(kotlinskidev_record_page_view(99))->toBeFalse();
+
+        Functions\when('get_post')->justReturn((object) ['post_status' => 'draft', 'post_type' => 'page']);
+        Functions\when('is_post_type_viewable')->justReturn(true);
+        expect(kotlinskidev_record_page_view(12))->toBeFalse();
+
+        Functions\when('get_post')->justReturn((object) ['post_status' => 'publish', 'post_type' => 'wp_block']);
+        Functions\when('is_post_type_viewable')->justReturn(false);
+        expect(kotlinskidev_record_page_view(13))->toBeFalse();
+
+        expect(kotlinskidev_record_page_view(0))->toBeFalse();
+    });
+
+    it('keys the throttle by post, address and agent without exposing them', function () {
+        $first = kotlinskidev_page_view_throttle_key(12);
+        $_SERVER['HTTP_USER_AGENT'] = 'Other/2.0';
+
+        expect($first)->toStartWith('kotlinskidev_pv_');
+        expect($first)->not->toContain('203.0.113.7');
+        expect(kotlinskidev_page_view_throttle_key(12))->not->toBe($first);
+        expect(kotlinskidev_page_view_throttle_key(13))->not->toBe($first);
+    });
+
+    it('registers a public POST route under the theme namespace', function () {
+        $captured = [];
+        Functions\when('register_rest_route')->alias(function ($namespace, $route, $args) use (&$captured) {
+            $captured = [$namespace, $route, $args];
+        });
+
+        kotlinskidev_register_page_view_route();
+
+        expect($captured[0])->toBe('kotlinskidev/v1');
+        expect($captured[1])->toBe('/page-view');
+        expect($captured[2]['methods'])->toBe('POST');
+        expect($captured[2]['permission_callback'])->toBe('__return_true');
+        expect($captured[2]['args']['post_id']['required'])->toBeTrue();
+    });
 });

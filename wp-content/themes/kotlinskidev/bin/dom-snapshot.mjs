@@ -5,7 +5,6 @@ import { chromium, devices } from "@playwright/test";
 const SNAPSHOT_DIR = path.resolve("artifacts/dom-baseline");
 const URL_LIST_FILE = path.resolve("bin/dom-snapshot-urls.txt");
 const SETTLE_MS = 1500;
-const PAGE_VIEW_TRACKING_ACTION = "kotlinskidev_track_page_view";
 const SCROLL_STEP_COUNT = 6;
 
 const VIEWPORTS = {
@@ -118,10 +117,8 @@ const capturePage = async (browser, url, viewportName) => {
     reducedMotion: "reduce",
     serviceWorkers: "block",
   });
-  await context.route("**/admin-ajax.php*", (route) =>
-    route.request().postData()?.includes(PAGE_VIEW_TRACKING_ACTION)
-      ? route.fulfill({ contentType: "application/json", body: '{"success":true}' })
-      : route.continue()
+  await context.route("**/wp-json/kotlinskidev/v1/page-view*", (route) =>
+    route.fulfill({ status: 204 })
   );
   const page = await context.newPage();
   const consoleErrors = [];

@@ -1,38 +1,19 @@
 <?php
 
+const KOTLINSKIDEV_PAGE_VIEW_THROTTLE_SECONDS = 43200;
+
 function kotlinskidev_localize_page_view_data()
 {
     if (is_single() || is_page()) {
         wp_localize_script('wp-typescript', 'kotlinskidev_ajax', array(
-            'ajaxurl' => admin_url('admin-ajax.php'),
-            'nonce' => wp_create_nonce('kotlinskidev_page_view_nonce')
+            'restUrl' => rest_url('kotlinskidev/v1/page-view')
         ));
     }
 }
 add_action('wp_enqueue_scripts', 'kotlinskidev_localize_page_view_data', 20);
 
-function kotlinskidev_send_page_view_nonce()
+function kotlinskidev_increment_page_views($post_id)
 {
-    nocache_headers();
-    wp_send_json_success(array('nonce' => wp_create_nonce('kotlinskidev_page_view_nonce')));
-}
-add_action('wp_ajax_kotlinskidev_page_view_nonce', 'kotlinskidev_send_page_view_nonce');
-add_action('wp_ajax_nopriv_kotlinskidev_page_view_nonce', 'kotlinskidev_send_page_view_nonce');
-
-function kotlinskidev_handle_page_view_tracking()
-{
-    $submitted_nonce = isset($_POST['nonce']) ? sanitize_text_field(wp_unslash($_POST['nonce'])) : '';
-    if (!wp_verify_nonce($submitted_nonce, 'kotlinskidev_page_view_nonce')) {
-        wp_die('Security check failed');
-    }
-
-    $post_id = intval($_POST['post_id'] ?? 0);
-
-    if (!$post_id || !get_post($post_id)) {
-        wp_send_json_error('Invalid post ID');
-        return;
-    }
-
     $current_views = get_post_meta($post_id, '_kotlinskidev_page_views', true);
     $current_views = $current_views ? intval($current_views) : 0;
 
@@ -41,14 +22,74 @@ function kotlinskidev_handle_page_view_tracking()
 
     update_post_meta($post_id, '_kotlinskidev_last_viewed', current_time('mysql'));
 
-    wp_send_json_success(array(
-        'views' => $new_views,
-        'post_id' => $post_id
-    ));
+    return $new_views;
 }
 
-add_action('wp_ajax_kotlinskidev_track_page_view', 'kotlinskidev_handle_page_view_tracking');
-add_action('wp_ajax_nopriv_kotlinskidev_track_page_view', 'kotlinskidev_handle_page_view_tracking');
+function kotlinskidev_page_view_throttle_key($post_id)
+{
+    $address = isset($_SERVER['REMOTE_ADDR']) ? (string) $_SERVER['REMOTE_ADDR'] : '';
+    $agent = isset($_SERVER['HTTP_USER_AGENT']) ? (string) $_SERVER['HTTP_USER_AGENT'] : '';
+
+    return 'kotlinskidev_pv_' . hash('sha256', $post_id . '|' . $address . '|' . $agent . wp_salt('nonce'));
+}
+
+function kotlinskidev_page_view_claim($post_id)
+{
+    $key = kotlinskidev_page_view_throttle_key($post_id);
+
+    if (get_transient($key) !== false) {
+        return false;
+    }
+
+    set_transient($key, 1, KOTLINSKIDEV_PAGE_VIEW_THROTTLE_SECONDS);
+
+    return true;
+}
+
+function kotlinskidev_is_countable_post($post_id)
+{
+    $post = $post_id > 0 ? get_post($post_id) : null;
+
+    return $post && $post->post_status === 'publish' && is_post_type_viewable($post->post_type);
+}
+
+function kotlinskidev_record_page_view($post_id)
+{
+    if (!kotlinskidev_is_countable_post($post_id) || !kotlinskidev_page_view_claim($post_id)) {
+        return false;
+    }
+
+    kotlinskidev_increment_page_views($post_id);
+
+    return true;
+}
+
+function kotlinskidev_rest_track_page_view(WP_REST_Request $request)
+{
+    kotlinskidev_record_page_view(absint($request->get_param('post_id')));
+
+    $response = new WP_REST_Response(null, 204);
+    $response->header('Cache-Control', 'no-store');
+
+    return $response;
+}
+
+function kotlinskidev_register_page_view_route()
+{
+    register_rest_route('kotlinskidev/v1', '/page-view', array(
+        'methods' => 'POST',
+        'callback' => 'kotlinskidev_rest_track_page_view',
+        'permission_callback' => '__return_true',
+        'args' => array(
+            'post_id' => array(
+                'type' => 'integer',
+                'required' => true,
+                'sanitize_callback' => 'absint',
+            ),
+        ),
+    ));
+}
+add_action('rest_api_init', 'kotlinskidev_register_page_view_route');
 
 function kotlinskidev_get_page_views($post_id)
 {

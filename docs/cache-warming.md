@@ -24,6 +24,7 @@ sitemap_index.xml -> every page URL (PL and EN) -> each page HTML -> every image
 
 - Reads `sitemap_index.xml` (Yoast), requests every page, then follows `hreflang` links for language versions the sitemap misses.
 - Reads each page's HTML and requests every same-site file under `/wp-content/` and `/wp-includes/`: images (including every `srcset` size), videos, 3D models, scripts, stylesheets, fonts. It also reads the stylesheets for `url(...)` references.
+- Reads the theme's `build/chunk-manifest.json` (written by the webpack build) and requests every script and stylesheet in it, including lazy chunks that no page HTML mentions, plus `/manifest.json`. A cold data center then fetches them from Cloudflare's upper tier instead of the origin.
 - Is gentle on the server: pages are requested 2 at a time with a 300 ms pause, because after a purge every page is a cache miss and costs PHP time. Files are fetched 2 at a time (the same as `--workers`; it was 6 until 2026-11-12, which could queue behind Apache's 5 workers and slow real visitors during a warm run).
 - Prints one summary per run: how many requests were `HIT` (already cached) and `MISS` (just warmed), the data volume, and the slowest request.
 
@@ -108,6 +109,7 @@ Warming only helps while the files stay cached. On 2026-11-12 we found that stat
 
 0. Around 2 to 3 hours after 2026-11-12 11:00 UTC, check that the `expired` and `revalidated` counts for static files in Cloudflare's cache analytics have dropped.
 1. Check the log after the first 1 a.m. run (`tail -n 8 /var/log/kotlinskidev-cache-warm.log`). A warm run should take well under a minute.
-2. Test the purge detection once: purge only the homepage URL in Cloudflare (or all of the cache at a quiet time) and confirm the log shows `warming` within 5 minutes.
-3. Optional: ship the script with the deploy and start the warm-up at the end of the deploy workflow, so a deploy does not wait for the next check.
-4. Optional: turn off the Super Page Cache preloader if it duplicates this script (it fetches only pages, not media).
+2. After every deploy the hashed chunk URLs change, so run `sudo -u www-data /usr/local/bin/kotlinskidev-cache-warm.mjs --mode full` once the deploy finishes. The 5-minute check does not notice a deploy, because the homepage stays cached.
+3. Test the purge detection once: purge only the homepage URL in Cloudflare (or all of the cache at a quiet time) and confirm the log shows `warming` within 5 minutes.
+4. Optional: ship the script with the deploy and start the warm-up at the end of the deploy workflow, so a deploy does not wait for the next check.
+5. Optional: turn off the Super Page Cache preloader if it duplicates this script (it fetches only pages, not media).

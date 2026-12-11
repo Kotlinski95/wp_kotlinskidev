@@ -1,8 +1,7 @@
 import { getScrollTop, onScroll as bindScroll } from "./utils";
 
 interface PageViewAjaxConfig {
-  ajaxurl?: string;
-  nonce?: string;
+  restUrl?: string;
 }
 
 interface ConsentCategoriesEventDetail {
@@ -11,8 +10,7 @@ interface ConsentCategoriesEventDetail {
 
 interface PageViewTracker {
   postId: number;
-  ajaxUrl: string;
-  nonce: string;
+  restUrl: string;
   statisticsConsentGranted: boolean;
   isTrackPending: boolean;
 }
@@ -23,13 +21,11 @@ declare global {
   }
 }
 
-const DEFAULT_AJAX_URL = "/wp-admin/admin-ajax.php";
+const DEFAULT_REST_URL = "/wp-json/kotlinskidev/v1/page-view";
 const POST_ID_BODY_CLASS_PREFIXES = ["postid-", "page-id-"];
 const POST_ID_BODY_CLASS_PATTERN = /^(postid-|page-id-)/;
 const STATISTICS_CONSENT_CATEGORY = "statistics";
 const CONSENT_CATEGORIES_EVENT = "cmplz_fire_categories";
-const XHR_DONE_STATE = 4;
-const HTTP_OK = 200;
 const MIN_TIME_ON_PAGE_MS = 3000;
 const MIN_SCROLL_TOP_PX = 100;
 const FALLBACK_TRACK_DELAY_MS = 10000;
@@ -64,45 +60,19 @@ function buildStorageKey(postId: number): string {
   return `pv_${postId}_${new Date().toDateString()}`;
 }
 
-async function refreshNonce(tracker: PageViewTracker): Promise<void> {
-  try {
-    const response = await fetch(`${tracker.ajaxUrl}?action=kotlinskidev_page_view_nonce`, {
-      cache: "no-store",
-      credentials: "same-origin",
-    });
-    const payload = await response.json();
-    if (payload?.success && payload.data?.nonce) {
-      tracker.nonce = payload.data.nonce;
-    }
-  } catch {
-    tracker.nonce = tracker.nonce || "";
-  }
-}
-
 function postPageView(tracker: PageViewTracker): void {
-  const xhr = new XMLHttpRequest();
-  xhr.open("POST", tracker.ajaxUrl);
-  xhr.setRequestHeader("Content-Type", "application/x-www-form-urlencoded");
+  const body = new URLSearchParams({ post_id: tracker.postId.toString() });
 
-  const formData = new URLSearchParams({
-    action: "kotlinskidev_track_page_view",
-    post_id: tracker.postId.toString(),
-    nonce: tracker.nonce,
-  });
+  if (typeof navigator.sendBeacon === "function" && navigator.sendBeacon(tracker.restUrl, body)) {
+    return;
+  }
 
-  xhr.onreadystatechange = () => {
-    if (xhr.readyState === XHR_DONE_STATE && xhr.status === HTTP_OK) {
-      try {
-        JSON.parse(xhr.responseText);
-      } catch {
-        console.error(
-          `Something went wrong during increasing page view for page: ${tracker.postId}`
-        );
-      }
-    }
-  };
-
-  xhr.send(formData.toString());
+  void fetch(tracker.restUrl, {
+    method: "POST",
+    body,
+    keepalive: true,
+    credentials: "same-origin",
+  }).catch(() => undefined);
 }
 
 function sendPageViewOncePerDay(tracker: PageViewTracker): void {
@@ -113,7 +83,7 @@ function sendPageViewOncePerDay(tracker: PageViewTracker): void {
   }
 
   localStorage.setItem(storageKey, "1");
-  void refreshNonce(tracker).then(() => postPageView(tracker));
+  postPageView(tracker);
 }
 
 function trackPageViewWhenConsented(tracker: PageViewTracker): void {
@@ -182,8 +152,7 @@ function initPageViewTracking(): void {
 
   const tracker: PageViewTracker = {
     postId,
-    ajaxUrl: window.kotlinskidev_ajax?.ajaxurl || DEFAULT_AJAX_URL,
-    nonce: window.kotlinskidev_ajax?.nonce || "",
+    restUrl: window.kotlinskidev_ajax?.restUrl || DEFAULT_REST_URL,
     statisticsConsentGranted: false,
     isTrackPending: false,
   };

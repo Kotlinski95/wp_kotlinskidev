@@ -18,6 +18,16 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 *Nothing yet.*
 
+## [2.10.0] — 2026-12-11
+
+### Changed
+
+- The page-view counter now sends one `sendBeacon` POST to a new REST route, `/wp-json/kotlinskidev/v1/page-view`, instead of fetching a nonce and posting through `admin-ajax.php`. The server counts a post only if it is published and public, and only once per visitor, post and 12 hours.
+
+### Added
+
+- The build writes `build/chunk-manifest.json`, a list of every script and stylesheet including lazy chunks. `scripts/cache-warm.mjs` reads it so lazy chunks and `/manifest.json` are warm in Cloudflare before a visitor asks for them.
+
 ## [2.9.3] — 2026-12-11
 
 ### Fixed

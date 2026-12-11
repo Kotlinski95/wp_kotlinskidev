@@ -1,48 +1,13 @@
-class MockXHR {
-  static instances: MockXHR[] = [];
-  method = "";
-  url = "";
-  headers: Record<string, string> = {};
-  sentBody = "";
-  onreadystatechange: (() => void) | null = null;
-  readyState = 0;
-  status = 0;
-  responseText = "";
+const REST_URL = "/wp-json/kotlinskidev/v1/page-view";
 
-  open(method: string, url: string) {
-    this.method = method;
-    this.url = url;
-  }
+const sendBeacon = jest.fn<boolean, [string, URLSearchParams]>();
+const fetchMock = jest.fn();
 
-  setRequestHeader(name: string, value: string) {
-    this.headers[name] = value;
-  }
-
-  send(body: string) {
-    this.sentBody = body;
-    MockXHR.instances.push(this);
-  }
-
-  respond(status: number, responseText: string) {
-    this.status = status;
-    this.readyState = 4;
-    this.responseText = responseText;
-    this.onreadystatechange?.();
-  }
+function setAjaxGlobal(restUrl: string | undefined = REST_URL) {
+  (window as unknown as { kotlinskidev_ajax?: unknown }).kotlinskidev_ajax = restUrl
+    ? { restUrl }
+    : {};
 }
-
-function setAjaxGlobal() {
-  (window as unknown as { kotlinskidev_ajax?: unknown }).kotlinskidev_ajax = {
-    ajaxurl: "/wp-admin/admin-ajax.php",
-    nonce: "abc123",
-  };
-}
-
-const flush = async (): Promise<void> => {
-  for (let i = 0; i < 20; i += 1) {
-    await Promise.resolve();
-  }
-};
 
 function loadWithPostId(postId: number) {
   document.body.innerHTML = "";
@@ -57,12 +22,22 @@ function grantStatisticsConsent() {
   );
 }
 
+function sentPostIds(): string[] {
+  return sendBeacon.mock.calls.map(([, body]) => body.get("post_id") ?? "");
+}
+
 describe("page-views.ts", () => {
   beforeEach(() => {
     jest.useFakeTimers();
     localStorage.clear();
-    MockXHR.instances = [];
-    (global as unknown as { XMLHttpRequest: unknown }).XMLHttpRequest = MockXHR;
+    sendBeacon.mockReset().mockReturnValue(true);
+    fetchMock.mockReset().mockResolvedValue({});
+    Object.defineProperty(navigator, "sendBeacon", {
+      writable: true,
+      configurable: true,
+      value: sendBeacon,
+    });
+    (global as unknown as { fetch: jest.Mock }).fetch = fetchMock;
     Object.defineProperty(window, "scrollY", { writable: true, configurable: true, value: 0 });
     Object.defineProperty(document, "hidden", { writable: true, configurable: true, value: false });
   });
@@ -71,6 +46,7 @@ describe("page-views.ts", () => {
     jest.clearAllTimers();
     jest.useRealTimers();
     delete (window as unknown as { kotlinskidev_ajax?: unknown }).kotlinskidev_ajax;
+    delete (global as unknown as { fetch?: unknown }).fetch;
     document.body.className = "";
   });
 
@@ -78,22 +54,25 @@ describe("page-views.ts", () => {
     document.body.className = "postid-5";
     jest.resetModules();
 
-    expect(() => require("./page-views")).not.toThrow();
-    expect(MockXHR.instances).toHaveLength(0);
+    require("./page-views");
+    jest.advanceTimersByTime(10000);
+
+    expect(sendBeacon).not.toHaveBeenCalled();
   });
 
   it("does nothing when no post id can be determined", () => {
     setAjaxGlobal();
+    document.body.innerHTML = "";
     document.body.className = "";
     jest.resetModules();
 
     require("./page-views");
     jest.advanceTimersByTime(10000);
 
-    expect(MockXHR.instances).toHaveLength(0);
+    expect(sendBeacon).not.toHaveBeenCalled();
   });
 
-  it("reads the post id from a meta tag when present", async () => {
+  it("reads the post id from a meta tag when present", () => {
     setAjaxGlobal();
     document.body.innerHTML = '<meta name="post-id" content="42">';
     document.body.className = "";
@@ -102,12 +81,11 @@ describe("page-views.ts", () => {
     require("./page-views");
     grantStatisticsConsent();
     jest.advanceTimersByTime(10000);
-    await flush();
 
-    expect(MockXHR.instances[0].sentBody).toContain("post_id=42");
+    expect(sentPostIds()).toEqual(["42"]);
   });
 
-  it("reads the post id from a page-id- body class", async () => {
+  it("reads the post id from a page-id- body class", () => {
     setAjaxGlobal();
     document.body.innerHTML = "";
     document.body.className = "page-id-7";
@@ -116,27 +94,33 @@ describe("page-views.ts", () => {
     require("./page-views");
     grantStatisticsConsent();
     jest.advanceTimersByTime(10000);
-    await flush();
 
-    expect(MockXHR.instances[0].sentBody).toContain("post_id=7");
+    expect(sentPostIds()).toEqual(["7"]);
   });
 
-  it("tracks the view once the user scrolls past 100px", async () => {
+  it("sends nothing over the network while the page loads", () => {
+    setAjaxGlobal();
+    loadWithPostId(9);
+
+    expect(sendBeacon).not.toHaveBeenCalled();
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("tracks the view once the user scrolls past 100px", () => {
     setAjaxGlobal();
     loadWithPostId(9);
     grantStatisticsConsent();
 
     window.dispatchEvent(new Event("scroll"));
-    expect(MockXHR.instances).toHaveLength(0);
+    expect(sendBeacon).not.toHaveBeenCalled();
 
     Object.defineProperty(window, "scrollY", { writable: true, configurable: true, value: 150 });
     window.dispatchEvent(new Event("scroll"));
-    await flush();
 
-    expect(MockXHR.instances).toHaveLength(1);
+    expect(sendBeacon).toHaveBeenCalledTimes(1);
   });
 
-  it("tracks the view when the page becomes hidden after the minimum dwell time", async () => {
+  it("tracks the view when the page becomes hidden after the minimum dwell time", () => {
     setAjaxGlobal();
     loadWithPostId(9);
     grantStatisticsConsent();
@@ -144,9 +128,8 @@ describe("page-views.ts", () => {
 
     Object.defineProperty(document, "hidden", { writable: true, configurable: true, value: true });
     document.dispatchEvent(new Event("visibilitychange"));
-    await flush();
 
-    expect(MockXHR.instances).toHaveLength(1);
+    expect(sendBeacon).toHaveBeenCalledTimes(1);
   });
 
   it("does not track on visibilitychange before the minimum dwell time unless scrolled", () => {
@@ -157,62 +140,99 @@ describe("page-views.ts", () => {
     Object.defineProperty(document, "hidden", { writable: true, configurable: true, value: true });
     document.dispatchEvent(new Event("visibilitychange"));
 
-    expect(MockXHR.instances).toHaveLength(0);
+    expect(sendBeacon).not.toHaveBeenCalled();
   });
 
-  it("tracks the view after 10 seconds regardless of scroll or visibility", async () => {
+  it("tracks the view after 10 seconds regardless of scroll or visibility", () => {
     setAjaxGlobal();
     loadWithPostId(9);
     grantStatisticsConsent();
 
     jest.advanceTimersByTime(10000);
-    await flush();
 
-    expect(MockXHR.instances).toHaveLength(1);
+    expect(sendBeacon).toHaveBeenCalledTimes(1);
   });
 
-  it("does not send a second tracking request the same day for the same post", async () => {
+  it("does not send a second tracking request the same day for the same post", () => {
     setAjaxGlobal();
     loadWithPostId(9);
     grantStatisticsConsent();
 
     jest.advanceTimersByTime(10000);
-    await flush();
-    expect(MockXHR.instances).toHaveLength(1);
+    expect(sendBeacon).toHaveBeenCalledTimes(1);
 
     Object.defineProperty(window, "scrollY", { writable: true, configurable: true, value: 200 });
     window.dispatchEvent(new Event("scroll"));
-    await flush();
 
-    expect(MockXHR.instances).toHaveLength(1);
+    expect(sendBeacon).toHaveBeenCalledTimes(1);
   });
 
-  it("sends the expected AJAX action, post id, and nonce", async () => {
+  it("posts only the post id to the REST url, with no nonce and no admin-ajax call", () => {
     setAjaxGlobal();
     loadWithPostId(13);
     grantStatisticsConsent();
 
     jest.advanceTimersByTime(10000);
-    await flush();
 
-    const request = MockXHR.instances[0];
-    expect(request.url).toBe("/wp-admin/admin-ajax.php");
-    expect(request.sentBody).toContain("action=kotlinskidev_track_page_view");
-    expect(request.sentBody).toContain("nonce=abc123");
+    const [url, body] = sendBeacon.mock.calls[0];
+    expect(url).toBe(REST_URL);
+    expect(body.toString()).toBe("post_id=13");
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 
-  it("logs an error when the AJAX response is not valid JSON", async () => {
-    setAjaxGlobal();
-    loadWithPostId(21);
+  it("falls back to the default REST url when the page config has none", () => {
+    setAjaxGlobal(undefined);
+    loadWithPostId(13);
     grantStatisticsConsent();
-    const errorSpy = jest.spyOn(console, "error").mockImplementation(() => {});
 
     jest.advanceTimersByTime(10000);
-    await flush();
-    MockXHR.instances[0].respond(200, "not-json{");
 
-    expect(errorSpy).toHaveBeenCalledWith(expect.stringContaining("21"));
-    errorSpy.mockRestore();
+    expect(sendBeacon.mock.calls[0][0]).toBe("/wp-json/kotlinskidev/v1/page-view");
+  });
+
+  it("falls back to a keepalive fetch when the browser refuses the beacon", () => {
+    sendBeacon.mockReturnValue(false);
+    setAjaxGlobal();
+    loadWithPostId(13);
+    grantStatisticsConsent();
+
+    jest.advanceTimersByTime(10000);
+
+    expect(fetchMock).toHaveBeenCalledWith(REST_URL, {
+      method: "POST",
+      body: expect.any(URLSearchParams),
+      keepalive: true,
+      credentials: "same-origin",
+    });
+  });
+
+  it("falls back to a keepalive fetch when sendBeacon does not exist", () => {
+    Object.defineProperty(navigator, "sendBeacon", {
+      writable: true,
+      configurable: true,
+      value: undefined,
+    });
+    setAjaxGlobal();
+    loadWithPostId(13);
+    grantStatisticsConsent();
+
+    jest.advanceTimersByTime(10000);
+
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("swallows a failing fallback fetch", async () => {
+    sendBeacon.mockReturnValue(false);
+    fetchMock.mockRejectedValue(new Error("offline"));
+    setAjaxGlobal();
+    loadWithPostId(13);
+    grantStatisticsConsent();
+
+    jest.advanceTimersByTime(10000);
+    await Promise.resolve();
+    await Promise.resolve();
+
+    expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 
   it("does not write to localStorage or send anything without statistics consent", () => {
@@ -221,21 +241,20 @@ describe("page-views.ts", () => {
 
     jest.advanceTimersByTime(10000);
 
-    expect(MockXHR.instances).toHaveLength(0);
+    expect(sendBeacon).not.toHaveBeenCalled();
     expect(localStorage.getItem(`pv_9_${new Date().toDateString()}`)).toBeNull();
   });
 
-  it("sends the queued view once statistics consent is granted after the dwell threshold already passed", async () => {
+  it("sends the queued view once statistics consent is granted after the dwell threshold already passed", () => {
     setAjaxGlobal();
     loadWithPostId(9);
 
     jest.advanceTimersByTime(10000);
-    expect(MockXHR.instances).toHaveLength(0);
+    expect(sendBeacon).not.toHaveBeenCalled();
 
     grantStatisticsConsent();
-    await flush();
 
-    expect(MockXHR.instances).toHaveLength(1);
+    expect(sendBeacon).toHaveBeenCalledTimes(1);
   });
 
   it("does not track when cmplz_fire_categories reports every category except statistics", () => {
@@ -249,73 +268,6 @@ describe("page-views.ts", () => {
     );
     jest.advanceTimersByTime(10000);
 
-    expect(MockXHR.instances).toHaveLength(0);
-  });
-
-  describe("fresh nonce", () => {
-    const sentBodyFor = (postId: number): string =>
-      MockXHR.instances.find((request) => request.sentBody.includes(`post_id=${postId}`))
-        ?.sentBody ?? "";
-    const mockFetch = (impl: jest.Mock) => {
-      (global as unknown as { fetch: jest.Mock }).fetch = impl;
-    };
-
-    afterEach(() => {
-      delete (global as unknown as { fetch?: unknown }).fetch;
-    });
-
-    it("replaces the cached nonce with a fresh one before sending", async () => {
-      const fetchMock = jest.fn().mockResolvedValue({
-        json: () => Promise.resolve({ success: true, data: { nonce: "fresh999" } }),
-      });
-      mockFetch(fetchMock);
-      setAjaxGlobal();
-      loadWithPostId(77);
-      grantStatisticsConsent();
-
-      jest.advanceTimersByTime(10000);
-      await flush();
-
-      expect(fetchMock).toHaveBeenCalledWith(
-        "/wp-admin/admin-ajax.php?action=kotlinskidev_page_view_nonce",
-        { cache: "no-store", credentials: "same-origin" }
-      );
-      expect(sentBodyFor(77)).toContain("nonce=fresh999");
-    });
-
-    it("falls back to the cached nonce when the refresh fails", async () => {
-      mockFetch(jest.fn().mockRejectedValue(new Error("offline")));
-      setAjaxGlobal();
-      loadWithPostId(77);
-      grantStatisticsConsent();
-
-      jest.advanceTimersByTime(10000);
-      await flush();
-
-      expect(sentBodyFor(77)).toContain("nonce=abc123");
-    });
-
-    it("does not request a nonce while the page loads", () => {
-      const fetchMock = jest.fn();
-      mockFetch(fetchMock);
-      setAjaxGlobal();
-      loadWithPostId(77);
-
-      expect(fetchMock).not.toHaveBeenCalled();
-    });
-
-    it("skips the refresh when the view was already counted today", async () => {
-      const fetchMock = jest.fn();
-      mockFetch(fetchMock);
-      localStorage.setItem(`pv_77_${new Date().toDateString()}`, "1");
-      setAjaxGlobal();
-      loadWithPostId(77);
-      grantStatisticsConsent();
-
-      jest.advanceTimersByTime(10000);
-      await flush();
-
-      expect(fetchMock).not.toHaveBeenCalled();
-    });
+    expect(sendBeacon).not.toHaveBeenCalled();
   });
 });
