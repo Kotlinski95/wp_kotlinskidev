@@ -35,13 +35,19 @@ done
 tail -n +"$((start + 1))" "$log"
 REMOTE
 
+problems=0
+
 if grep -q '^done in' "$output_file"; then
   echo "Cache warm-up finished."
 else
-  echo "::warning::The warm-up did not report completion within 7.5 minutes. Another run may hold the lock, or it is still running. Check /var/log/kotlinskidev-cache-warm.log on the server."
+  echo "::error::The warm-up did not report completion within 7.5 minutes. Another run may hold the lock, or it is still running. Check /var/log/kotlinskidev-cache-warm.log on the server."
+  problems=1
 fi
 
-grep '^failed:' "$output_file" | while read -r line; do echo "::warning::$line"; done
+while read -r line; do
+  echo "::error::$line"
+  problems=1
+done < <(grep '^failed:' "$output_file" || true)
 
 {
   echo "### Cache warm-up"
@@ -49,3 +55,5 @@ grep '^failed:' "$output_file" | while read -r line; do echo "::warning::$line";
   cat "$output_file"
   echo '```'
 } >> "${GITHUB_STEP_SUMMARY:-/dev/null}"
+
+exit "$problems"

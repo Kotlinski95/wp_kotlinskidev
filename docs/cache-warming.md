@@ -71,11 +71,10 @@ sudo install -o www-data -g www-data -m 644 /dev/null /var/log/kotlinskidev-cach
 
 ```bash
 NODE_NO_WARNINGS=1
-0 1 * * * www-data flock -n /tmp/kotlinskidev-cache-warm.lock /usr/bin/node /usr/local/bin/kotlinskidev-cache-warm.mjs --mode full >> /var/log/kotlinskidev-cache-warm.log 2>&1
 */5 * * * * www-data flock -n /tmp/kotlinskidev-cache-warm.lock /usr/bin/node /usr/local/bin/kotlinskidev-cache-warm.mjs --mode check >> /var/log/kotlinskidev-cache-warm.log 2>&1
 ```
 
-- **1 a.m. full run (server time, UTC):** refreshes everything every night, including files whose cache lifetime ran out (uploads cache for 1 week, theme files for 1 day to 1 month).
+- **1 a.m. full run:** moved to the GitHub `Cache warm-up` workflow (see "Run it from GitHub"). It refreshes everything every night, including files whose cache lifetime ran out (uploads cache for 1 week, theme files for 1 day to 1 month). The server cron no longer has this line.
 - **Every 5 minutes, check:** after any purge of the whole cache, the pages are warm again within about 5 minutes plus the run time. For an immediate warm run `sudo -u www-data NODE_NO_WARNINGS=1 node /usr/local/bin/kotlinskidev-cache-warm.mjs --mode full`.
 - `flock` stops two runs from overlapping.
 - The check only watches the homepage. A purge of a single page (editing one post) does not start a warm-up. That page is rebuilt by the plugin's preloader or its first visitor.
@@ -110,11 +109,12 @@ Warming only helps while the files stay cached. On 2026-11-12 we found that stat
 Two workflows install the current `scripts/cache-warm.mjs` on the server (`/usr/local/bin/kotlinskidev-cache-warm.mjs`) and start a full warm-up in the background as `www-data`. They both go through `.github/scripts/refresh-cache-warm.sh` and need no AWS console.
 
 - **Deploy:** the last step of `deploy.yml` purges the whole Cloudflare cache, then starts the warm-up. The step has `continue-on-error`, so a failure here never rolls back a deploy.
+- **Nightly:** `Cache warm-up` also runs on a schedule at 01:00 UTC without purging Cloudflare, replacing the server's 1 a.m. cron line. The run turns red when the warm-up does not finish or a file fails, so Actions is the place to monitor it. The 5-minute `check` cron stays on the server.
 - **Manual:** GitHub, Actions, `Cache warm-up`, Run workflow. The `purge` option (on by default) purges Cloudflare first.
 
 The purge needs two repository secrets in the `production` environment: `CLOUDFLARE_API_TOKEN` (permission Zone, Cache Purge, this zone only) and `CLOUDFLARE_ZONE_ID`. Without them the workflows still install the script and warm, and print a warning instead of purging.
 
-Both workflows wait for the warm-up to finish (up to 7.5 minutes) and print the run's log lines, with the HIT and MISS counts, data volume, slowest request and duration, in the step log and on the run's Summary page. Files that failed show as warnings. The same lines are in `/var/log/kotlinskidev-cache-warm.log` on the server.
+Both workflows wait for the warm-up to finish (up to 7.5 minutes) and print the run's log lines, with the HIT and MISS counts, data volume, slowest request and duration, in the step log and on the run's Summary page. Files that failed show as errors and turn the run red. The same lines are in `/var/log/kotlinskidev-cache-warm.log` on the server.
 
 ## Open items
 
