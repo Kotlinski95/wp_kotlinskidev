@@ -59,6 +59,13 @@ describe("feature-card-canvas init", () => {
     expect(mockMount).toHaveBeenCalledTimes(1);
   });
 
+  it("mounts synchronously on first intersect because the runtime ships with the init script", async () => {
+    await import("./init");
+    mockCallback?.([{ isIntersecting: true, target: host }]);
+
+    expect(mockMount).toHaveBeenCalledWith(host);
+  });
+
   it("ignores non-intersecting entries before mount", async () => {
     await import("./init");
     mockCallback?.([{ isIntersecting: false, target: host }]);
