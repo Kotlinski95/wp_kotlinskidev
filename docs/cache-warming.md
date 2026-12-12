@@ -109,7 +109,7 @@ Warming only helps while the files stay cached. On 2026-11-12 we found that stat
 Two workflows install the current `scripts/cache-warm.mjs` on the server (`/usr/local/bin/kotlinskidev-cache-warm.mjs`) and start a full warm-up in the background as `www-data`. They both go through `.github/scripts/refresh-cache-warm.sh` and need no AWS console.
 
 - **Deploy:** the last step of `deploy.yml` purges the whole Cloudflare cache, then starts the warm-up. The step has `continue-on-error`, so a failure here never rolls back a deploy.
-- **Nightly:** `Cache warm-up` also runs on a schedule at 01:00 UTC without purging Cloudflare, replacing the server's 1 a.m. cron line. The run turns red when the warm-up does not finish or a file fails, so Actions is the place to monitor it. The 5-minute `check` cron stays on the server.
+- **Nightly:** `Cache warm-up` also runs on a schedule at 01:23 UTC (not on the hour, because GitHub delays or drops scheduled runs at :00) without purging Cloudflare, replacing the server's 1 a.m. cron line. The run turns red when the warm-up does not finish or a file fails, so Actions is the place to monitor it. The 5-minute `check` cron stays on the server.
 - **Manual:** GitHub, Actions, `Cache warm-up`, Run workflow. The `purge` option (on by default) purges Cloudflare first.
 
 The purge needs two repository secrets in the `production` environment: `CLOUDFLARE_API_TOKEN` (permission Zone, Cache Purge, this zone only) and `CLOUDFLARE_ZONE_ID`. Without them the workflows still install the script and warm, and print a warning instead of purging.
