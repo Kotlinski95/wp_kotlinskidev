@@ -1,8 +1,8 @@
 name: Cache warm-up
 
+# Runs nightly at 01:23 UTC, started by the cache-warm-trigger Cloudflare Worker
+# (cloudflare/cache-warm-trigger). GitHub's schedule event is not used: it ran late or not at all.
 on:
-  schedule:
-    - cron: '23 1 * * *'
   workflow_dispatch:
     inputs:
       purge:
