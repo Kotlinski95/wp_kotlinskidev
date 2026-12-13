@@ -18,6 +18,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 *Nothing yet.*
 
+## [2.10.1] — 2026-12-13
+
+### Fixed
+
+- The speed dial's vertical offset above the mobile footer nav now uses 87.5% of the nav height, so it sits at the intended position on phones.
+
 ## [2.10.0] — 2026-12-11
 
 ### Changed
