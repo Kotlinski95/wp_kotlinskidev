@@ -1,0 +1,9 @@
+{
+  "name": "cache-warm-trigger",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": false,
+  // 01:23 UTC every night. Cloudflare cron triggers run on time, unlike GitHub's schedule event.
+  "triggers": { "crons": ["23 1 * * *"] },
+  "observability": { "enabled": true }
+}

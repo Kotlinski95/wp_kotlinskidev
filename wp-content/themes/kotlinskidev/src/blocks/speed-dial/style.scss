@@ -328,7 +328,7 @@ $enter-offset: 0.5rem;
 @media (max-width: $breakpoint-desktop) {
 
 	body:has(.mobile-footer-nav) .kt-speed-dial--avoid-mobile-nav:not(.mobile-nav-hidden) {
-		translate: 0 calc((var(--kt-sd-ey) - 1) / 2 * (#{$mobile-footer-nav} - env(safe-area-inset-bottom)));
+		translate: 0 calc((var(--kt-sd-ey) - 1) / 2 * (calc(#{$mobile-footer-nav} * 0.875) - env(safe-area-inset-bottom)));
 	}
 }
 
