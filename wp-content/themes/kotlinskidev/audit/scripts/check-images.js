@@ -2,7 +2,6 @@ const fs = require("fs");
 const path = require("path");
 const { chromium } = require("@playwright/test");
 const config = require("../urls.json");
-const { auditHeaders } = require("../lib/load-pages");
 
 const base = (process.env.AUDIT_BASE_URL || config.baseUrl).replace(/\/$/, "");
 const concurrency = Number(process.env.AUDIT_CONCURRENCY || 1);
@@ -28,7 +27,7 @@ const log = (message) => process.stdout.write(`${message}\n`);
 const extractLocs = (xml) => [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map(([, url]) => url.trim());
 
 const fetchText = async (url) => {
-  const response = await fetch(url, { headers: auditHeaders() });
+  const response = await fetch(url);
   if (!response.ok) {
     throw new Error(`${url} responded ${response.status}`);
   }
@@ -155,10 +154,7 @@ const inspectImages = (page) =>
   }, MEDIA_SLOTS);
 
 const auditPage = async (browser, url, viewportName) => {
-  const context = await browser.newContext({
-    ...VIEWPORTS[viewportName],
-    extraHTTPHeaders: auditHeaders(),
-  });
+  const context = await browser.newContext(VIEWPORTS[viewportName]);
   const page = await context.newPage();
   const networkFailures = [];
 

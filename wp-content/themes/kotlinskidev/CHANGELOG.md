@@ -18,12 +18,6 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 *Nothing yet.*
 
-## [2.10.2] — 2026-12-22
-
-### Fixed
-
-- Site audit: runs on the Node version from `.nvmrc`, and every audit request sends the `x-site-audit` header from `SITE_AUDIT_TOKEN`, so Cloudflare lets GitHub runners through.
-
 ## [2.10.1] — 2026-12-13
 
 ### Fixed

@@ -19,7 +19,6 @@ defaults:
 
 env:
   AUDIT_BASE_URL: ${{ inputs.base_url }}
-  SITE_AUDIT_TOKEN: ${{ secrets.SITE_AUDIT_TOKEN }}
 
 jobs:
   audit:
@@ -46,6 +45,26 @@ jobs:
           echo "PUPPETEER_EXECUTABLE_PATH=$CHROME_BIN" >> "$GITHUB_ENV"
           echo "CHROME_PATH=$CHROME_BIN" >> "$GITHUB_ENV"
 
+      - name: Allow this runner through Cloudflare Bot Fight Mode
+        id: cf_allow
+        env:
+          CF_TOKEN: ${{ secrets.CLOUDFLARE_FIREWALL_TOKEN }}
+          CF_ZONE: ${{ secrets.CLOUDFLARE_ZONE_ID }}
+        run: |
+          ip="$(curl -fsS https://api.ipify.org)"
+          body="$(jq -nc --arg ip "$ip" --arg note "site-audit run $GITHUB_RUN_ID" \
+            '{mode: "whitelist", configuration: {target: "ip", value: $ip}, notes: $note}')"
+          rule_id="$(curl -fsS -X POST \
+            "https://api.cloudflare.com/client/v4/zones/$CF_ZONE/firewall/access_rules/rules" \
+            -H "Authorization: Bearer $CF_TOKEN" -H "Content-Type: application/json" \
+            --data "$body" | jq -r '.result.id')"
+          if [ -z "$rule_id" ] || [ "$rule_id" = "null" ]; then
+            echo "::error::Could not create the Cloudflare IP Access rule"
+            exit 1
+          fi
+          echo "rule_id=$rule_id" >> "$GITHUB_OUTPUT"
+          sleep 10
+
       - name: Fetch previous baseline
         continue-on-error: true
         run: |
@@ -59,19 +78,16 @@ jobs:
       - name: Check for regressions
         run: npm run audit:regression
 
-      - name: Remove files that could contain the audit token
-        if: always()
+      - name: Remove the Cloudflare allow rule for this runner
+        if: always() && steps.cf_allow.outputs.rule_id != ''
+        env:
+          CF_TOKEN: ${{ secrets.CLOUDFLARE_FIREWALL_TOKEN }}
+          CF_ZONE: ${{ secrets.CLOUDFLARE_ZONE_ID }}
+          RULE_ID: ${{ steps.cf_allow.outputs.rule_id }}
         run: |
-          if [ -d audit/results/lighthouse ]; then
-            find audit/results/lighthouse -type f ! -name manifest.json -delete
-          fi
-          if [ -n "$SITE_AUDIT_TOKEN" ] && [ -d audit/results ]; then
-            grep -rlF -- "$SITE_AUDIT_TOKEN" audit/results | xargs -r rm -f
-            if grep -rqF -- "$SITE_AUDIT_TOKEN" audit/results; then
-              echo "::error::Audit token still present in audit/results"
-              exit 1
-            fi
-          fi
+          curl -fsS -X DELETE \
+            "https://api.cloudflare.com/client/v4/zones/$CF_ZONE/firewall/access_rules/rules/$RULE_ID" \
+            -H "Authorization: Bearer $CF_TOKEN" > /dev/null
 
       - name: Update baseline (audit-history branch)
         if: always()
