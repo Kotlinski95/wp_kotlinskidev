@@ -18,6 +18,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 *Nothing yet.*
 
+## [2.10.2] — 2026-12-22
+
+### Fixed
+
+- Site audit: accessibility findings (pa11y-ci exit code 2) no longer stop `npm run audit` before the report is merged, so the regression check decides the result. Any other pa11y-ci failure still stops the audit.
+
 ## [2.10.1] — 2026-12-13
 
 ### Fixed

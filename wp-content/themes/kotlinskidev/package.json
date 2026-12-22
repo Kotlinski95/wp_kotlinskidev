@@ -1,6 +1,6 @@
 {
   "name": "kotlinskidev",
-  "version": "2.10.1",
+  "version": "2.10.2",
   "description": "Kotlinskidev Theme for WordPress, built with React, TypeScript, and GSAP.",
   "author": "Adrian Kotlinski",
   "license": "GPL-2.0-or-later",
@@ -181,7 +181,7 @@
     "sonar:scan": "sonar-scanner -Dsonar.host.url=http://localhost:9000 -Dsonar.token=$SONAR_LOCAL_TOKEN",
     "audit:discover": "node ./audit/scripts/discover-urls.js",
     "audit:lighthouse": "lhci autorun --config=./audit/lighthouserc.js",
-    "audit:a11y": "pa11y-ci --config ./audit/pa11yci.js --json > ./audit/results/pa11y.json",
+    "audit:a11y": "pa11y-ci --config ./audit/pa11yci.js --json > ./audit/results/pa11y.json || [ $? -eq 2 ]",
     "audit:seo": "node ./audit/scripts/check-schema.js",
     "audit:security": "node ./audit/scripts/check-security-headers.js",
     "audit:images": "node ./audit/scripts/check-images.js",
