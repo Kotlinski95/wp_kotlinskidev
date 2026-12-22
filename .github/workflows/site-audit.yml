@@ -19,6 +19,7 @@ defaults:
 
 env:
   AUDIT_BASE_URL: ${{ inputs.base_url }}
+  SITE_AUDIT_TOKEN: ${{ secrets.SITE_AUDIT_TOKEN }}
 
 jobs:
   audit:
@@ -57,6 +58,20 @@ jobs:
 
       - name: Check for regressions
         run: npm run audit:regression
+
+      - name: Remove files that could contain the audit token
+        if: always()
+        run: |
+          if [ -d audit/results/lighthouse ]; then
+            find audit/results/lighthouse -type f ! -name manifest.json -delete
+          fi
+          if [ -n "$SITE_AUDIT_TOKEN" ] && [ -d audit/results ]; then
+            grep -rlF -- "$SITE_AUDIT_TOKEN" audit/results | xargs -r rm -f
+            if grep -rqF -- "$SITE_AUDIT_TOKEN" audit/results; then
+              echo "::error::Audit token still present in audit/results"
+              exit 1
+            fi
+          fi
 
       - name: Update baseline (audit-history branch)
         if: always()

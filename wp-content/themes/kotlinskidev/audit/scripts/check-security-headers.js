@@ -1,6 +1,6 @@
 const fs = require("fs");
 const path = require("path");
-const { loadPages } = require("../lib/load-pages");
+const { loadPages, auditHeaders } = require("../lib/load-pages");
 
 const { baseUrl, pages } = loadPages();
 const outputPath = path.join(__dirname, "..", "results", "security.json");
@@ -58,7 +58,7 @@ async function checkPage(page) {
   const result = { id: page.id, url };
 
   try {
-    const response = await fetch(url, { redirect: "follow" });
+    const response = await fetch(url, { redirect: "follow", headers: auditHeaders() });
     const headers = response.headers;
     const raw = {};
     headers.forEach((value, key) => {

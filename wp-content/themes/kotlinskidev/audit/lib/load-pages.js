@@ -12,4 +12,9 @@ function loadPages() {
   return JSON.parse(fs.readFileSync(generatedPath, "utf8"));
 }
 
-module.exports = { loadPages };
+function auditHeaders() {
+  const token = process.env.SITE_AUDIT_TOKEN;
+  return token ? { "x-site-audit": token } : {};
+}
+
+module.exports = { loadPages, auditHeaders };

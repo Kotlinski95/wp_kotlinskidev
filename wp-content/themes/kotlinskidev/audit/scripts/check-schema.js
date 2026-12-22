@@ -1,6 +1,6 @@
 const fs = require("fs");
 const path = require("path");
-const { loadPages } = require("../lib/load-pages");
+const { loadPages, auditHeaders } = require("../lib/load-pages");
 
 const { baseUrl, pages } = loadPages();
 const outputPath = path.join(__dirname, "..", "results", "seo.json");
@@ -37,7 +37,7 @@ async function checkPage(page) {
   const result = { id: page.id, url };
 
   try {
-    const response = await fetch(url);
+    const response = await fetch(url, { headers: auditHeaders() });
     const html = await response.text();
 
     const title = extractTag(html, /<title>([^<]*)<\/title>/i);

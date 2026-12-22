@@ -1,4 +1,4 @@
-const { loadPages } = require("./lib/load-pages");
+const { loadPages, auditHeaders } = require("./lib/load-pages");
 
 const { baseUrl, pages } = loadPages();
 
@@ -9,6 +9,7 @@ module.exports = {
       numberOfRuns: 1,
       settings: {
         preset: "desktop",
+        extraHeaders: auditHeaders(),
       },
     },
     upload: {

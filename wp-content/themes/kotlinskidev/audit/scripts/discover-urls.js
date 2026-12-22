@@ -1,6 +1,7 @@
 const fs = require("fs");
 const path = require("path");
 const config = require("../urls.json");
+const { auditHeaders } = require("../lib/load-pages");
 
 const base = (process.env.AUDIT_BASE_URL || config.baseUrl).replace(/\/$/, "");
 const outputPath = path.join(__dirname, "..", "results", "urls.generated.json");
@@ -11,7 +12,7 @@ function extractLocs(xml) {
 }
 
 async function fetchXml(url) {
-  const response = await fetch(url);
+  const response = await fetch(url, { headers: auditHeaders() });
   if (!response.ok) {
     throw new Error(`${url} responded ${response.status}`);
   }
