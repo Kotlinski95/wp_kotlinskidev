@@ -54,12 +54,13 @@ jobs:
           ip="$(curl -fsS https://api.ipify.org)"
           body="$(jq -nc --arg ip "$ip" --arg note "site-audit run $GITHUB_RUN_ID" \
             '{mode: "whitelist", configuration: {target: "ip", value: $ip}, notes: $note}')"
-          rule_id="$(curl -fsS -X POST \
+          response="$(curl -sS -X POST \
             "https://api.cloudflare.com/client/v4/zones/$CF_ZONE/firewall/access_rules/rules" \
             -H "Authorization: Bearer $CF_TOKEN" -H "Content-Type: application/json" \
-            --data "$body" | jq -r '.result.id')"
-          if [ -z "$rule_id" ] || [ "$rule_id" = "null" ]; then
-            echo "::error::Could not create the Cloudflare IP Access rule"
+            --data "$body")"
+          rule_id="$(jq -r '.result.id // empty' <<< "$response")"
+          if [ -z "$rule_id" ]; then
+            echo "::error::Could not create the Cloudflare IP Access rule: $(jq -c '.errors' <<< "$response")"
             exit 1
           fi
           echo "rule_id=$rule_id" >> "$GITHUB_OUTPUT"
