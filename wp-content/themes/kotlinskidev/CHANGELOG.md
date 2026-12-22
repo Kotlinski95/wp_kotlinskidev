@@ -24,6 +24,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 - Site audit: accessibility findings (pa11y-ci exit code 2) no longer stop `npm run audit` before the report is merged, so the regression check decides the result. Any other pa11y-ci failure still stops the audit.
 
+### Security
+
+- Upgrade `pa11y-ci` to 5.x and force `parse5@^8.1.1` with an npm override, fixing GHSA-wp8c-jm64-5g84 (parse5 denial of service) in the dev tooling used by Jest and the site audit.
+
 ## [2.10.1] — 2026-12-13
 
 ### Fixed
