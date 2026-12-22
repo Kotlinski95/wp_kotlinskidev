@@ -30,7 +30,7 @@ jobs:
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version-file: wp-content/themes/kotlinskidev/.nvmrc
           cache: 'npm'
           cache-dependency-path: wp-content/themes/kotlinskidev/package-lock.json
 
@@ -62,6 +62,10 @@ jobs:
         if: always()
         run: |
           NEW_REPORT="$(pwd)/audit/results/latest.json"
+          if [ ! -f "$NEW_REPORT" ]; then
+            echo "No audit report was produced; keeping the previous baseline."
+            exit 0
+          fi
 
           rm -rf /tmp/audit-history-checkout
           mkdir -p /tmp/audit-history-checkout
