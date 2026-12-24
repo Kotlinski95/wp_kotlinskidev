@@ -20,10 +20,10 @@ jobs:
     name: Lint
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Setup Node
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version-file: wp-content/themes/kotlinskidev/.nvmrc
           cache: 'npm'
@@ -45,10 +45,10 @@ jobs:
     name: i18n check
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Setup Node
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version-file: wp-content/themes/kotlinskidev/.nvmrc
           cache: 'npm'
@@ -75,12 +75,12 @@ jobs:
     name: Security
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
 
       - name: Setup Node
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version-file: wp-content/themes/kotlinskidev/.nvmrc
           cache: 'npm'
@@ -92,7 +92,7 @@ jobs:
           php-version: '8.5'
 
       - name: Cache Composer vendor
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: wp-content/themes/kotlinskidev/vendor
           key: ${{ runner.os }}-composer-${{ hashFiles('wp-content/themes/kotlinskidev/composer.lock') }}
@@ -114,10 +114,10 @@ jobs:
     name: JS unit tests
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Setup Node
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version-file: wp-content/themes/kotlinskidev/.nvmrc
           cache: 'npm'
@@ -130,7 +130,7 @@ jobs:
     name: PHP unit tests
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Setup PHP
         uses: shivammathur/setup-php@v2
@@ -138,7 +138,7 @@ jobs:
           php-version: '8.5'
 
       - name: Cache Composer vendor
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: wp-content/themes/kotlinskidev/vendor
           key: ${{ runner.os }}-composer-${{ hashFiles('wp-content/themes/kotlinskidev/composer.lock') }}
@@ -150,10 +150,10 @@ jobs:
     name: Build
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Setup Node
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version-file: wp-content/themes/kotlinskidev/.nvmrc
           cache: 'npm'
@@ -171,7 +171,7 @@ jobs:
       run:
         working-directory: .
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
 
