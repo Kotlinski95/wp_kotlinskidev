@@ -1,5 +1,5 @@
 import { easeInOutCubic, stepProgress } from "./easing";
-import { readPalette, resolvePresetColor } from "./palette";
+import { PALETTE_SLUGS, readPalette, resolvePresetColors } from "./palette";
 import type { FeatureCanvasVariant } from "./types";
 import type { CanvasInstance } from "./canvas-instance";
 import {
@@ -65,7 +65,7 @@ export const drawInstance = (instance: CanvasInstance): void => {
   }
   if (!instance.palette) {
     instance.palette = readPalette(
-      (slug) => resolvePresetColor(instance.host, slug),
+      resolvePresetColors(instance.host, [instance.accent, ...PALETTE_SLUGS]),
       instance.accent
     );
   }
@@ -192,7 +192,7 @@ const onResourceLoad = (event: Event): void => {
 };
 
 const observeThemeClassChanges = (): void => {
-  classObserver = new MutationObserver(invalidatePalettes);
+  classObserver = new MutationObserver(schedulePaletteRefresh);
   classObserver.observe(document.documentElement, {
     attributes: true,
     attributeFilter: ["class"],
@@ -221,6 +221,10 @@ const bindGlobals = (): void => {
 
 const unbindGlobals = (): void => {
   stopLoop();
+  if (paletteRefreshFrame !== null) {
+    cancelAnimationFrame(paletteRefreshFrame);
+    paletteRefreshFrame = null;
+  }
   document.removeEventListener("visibilitychange", onVisibilityChange);
   visibilityBound = false;
   motionQuery?.removeEventListener("change", onMotionPreferenceChange);

@@ -29,8 +29,9 @@ const mockReadPalette = jest.fn(() => ({
 }));
 
 jest.mock("./palette", () => ({
+  PALETTE_SLUGS: [],
   readPalette: () => mockReadPalette(),
-  resolvePresetColor: () => "rgb(1, 1, 1)",
+  resolvePresetColors: () => () => "rgb(1, 1, 1)",
 }));
 
 let rafQueue: Array<{ id: number; cb: FrameRequestCallback }> = [];
@@ -220,14 +221,17 @@ describe("mountFeatureCanvas", () => {
     expect(rafQueue).toHaveLength(0);
   });
 
-  it("re-reads the palette when the html class changes", async () => {
+  it("re-reads the palette once on the next frame when the html class changes", async () => {
     await mount();
     mockReadPalette.mockClear();
     document.documentElement.classList.add("dark-mode");
+    document.documentElement.classList.add("cmplz-banner-open");
     await Promise.resolve();
     await Promise.resolve();
+    expect(mockReadPalette).not.toHaveBeenCalled();
+    runFrames(1);
     expect(mockReadPalette).toHaveBeenCalledTimes(1);
-    document.documentElement.classList.remove("dark-mode");
+    document.documentElement.classList.remove("dark-mode", "cmplz-banner-open");
   });
 
   it("setVisible(false) stops drawing", async () => {

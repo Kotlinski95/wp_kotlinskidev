@@ -126,3 +126,29 @@ it('localizes deferrable defaults merged with the media block defaults', functio
         'kotlinskidev/device-frame' => false,
     ]);
 });
+
+it('finds above-fold blocks placed in the block template when the post body has none', function () {
+    Functions\when('parse_blocks')->alias(fn (string $content) => '' === $content ? [] : [
+        ['blockName' => 'core/group', 'attrs' => [], 'innerBlocks' => [
+            ['blockName' => 'kotlinskidev/hero-carousel', 'attrs' => [], 'innerBlocks' => []],
+        ]],
+    ]);
+
+    expect(kotlinskidev_collect_above_fold_blocks('', '<!-- wp:group -->'))
+        ->toContain('kotlinskidev/hero-carousel')
+        ->toContain('core/cover');
+});
+
+it('finds no above-fold blocks when neither the post nor the template has any', function () {
+    Functions\when('parse_blocks')->justReturn([]);
+
+    expect(kotlinskidev_collect_above_fold_blocks('', ''))->toBe([]);
+});
+
+it('reads the resolved block template content, or an empty string when none is set', function () {
+    $GLOBALS['_wp_current_template_content'] = '<!-- wp:cover /-->';
+    expect(kotlinskidev_get_current_template_content())->toBe('<!-- wp:cover /-->');
+
+    unset($GLOBALS['_wp_current_template_content']);
+    expect(kotlinskidev_get_current_template_content())->toBe('');
+});

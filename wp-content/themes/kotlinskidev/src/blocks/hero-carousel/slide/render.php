@@ -34,6 +34,7 @@ $use_poster_image = $is_eager && $has_video;
 $use_picture      = $use_poster_image && $has_poster_variant;
 $poster_srcset    = $use_poster_image ? (string) wp_get_attachment_image_srcset( $bg_image_id, 'full' ) : '';
 $lcp_entries      = [];
+$cover_sizes      = kotlinskidev_hero_cover_sizes( $bg_image_id );
 
 if ( ! $bg_video_url && $bg_image_id ) {
 	$image_posters = kotlinskidev_resolve_responsive_media( (string) $poster_url, $responsive_slots );
@@ -46,10 +47,10 @@ if ( ! $bg_video_url && $bg_image_id ) {
 if ( $use_picture ) {
 	$poster_srcsets            = kotlinskidev_responsive_media_poster_srcsets( $responsive_slots, $video_posters );
 	$poster_srcsets['desktop'] = $poster_srcset;
-	$poster_sizes              = '100vw';
+	$poster_sizes              = $cover_sizes;
 	$lcp_entries               = kotlinskidev_responsive_media_preload_entries( $video_posters, $poster_srcsets, $poster_sizes, $breakpoints );
 } elseif ( $image_picture ) {
-	$poster_sizes              = '100vw';
+	$poster_sizes              = $cover_sizes;
 	$poster_srcsets            = kotlinskidev_responsive_media_srcsets( $responsive_slots, $image_posters );
 	$poster_srcsets['desktop'] = (string) wp_get_attachment_image_srcset( $bg_image_id, 'full' );
 	$lcp_entries               = kotlinskidev_responsive_media_preload_entries( $image_posters, $poster_srcsets, $poster_sizes, $breakpoints );
@@ -142,7 +143,7 @@ $content_style = '' !== $content_css ? ' style="' . esc_attr( $content_css ) . '
 				] + ( $image_attributes_sizes ?? [] )
 			);
 			echo $image_picture // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- wp_get_attachment_image() self-escapes; picture sources built from esc_attr()/esc_url()'d values
-				? kotlinskidev_responsive_media_picture( $image_markup, $image_posters, $breakpoints, kotlinskidev_responsive_media_srcsets( $responsive_slots, $image_posters ), '100vw', kotlinskidev_responsive_media_source_dimensions( $responsive_slots ) )
+				? kotlinskidev_responsive_media_picture( $image_markup, $image_posters, $breakpoints, kotlinskidev_responsive_media_srcsets( $responsive_slots, $image_posters ), $poster_sizes, kotlinskidev_responsive_media_source_dimensions( $responsive_slots ) )
 				: $image_markup;
 			?>
 		<?php elseif ( $bg_image_url ) : ?>
