@@ -30,7 +30,7 @@ jobs:
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version-file: wp-content/themes/kotlinskidev/.nvmrc
           cache: 'npm'
           cache-dependency-path: wp-content/themes/kotlinskidev/package-lock.json
 
@@ -45,6 +45,27 @@ jobs:
           echo "PUPPETEER_EXECUTABLE_PATH=$CHROME_BIN" >> "$GITHUB_ENV"
           echo "CHROME_PATH=$CHROME_BIN" >> "$GITHUB_ENV"
 
+      - name: Allow this runner through Cloudflare Bot Fight Mode
+        id: cf_allow
+        env:
+          CF_TOKEN: ${{ secrets.CLOUDFLARE_FIREWALL_TOKEN }}
+          CF_ZONE: ${{ secrets.CLOUDFLARE_ZONE_ID }}
+        run: |
+          ip="$(curl -fsS https://api.ipify.org)"
+          body="$(jq -nc --arg ip "$ip" --arg note "site-audit run $GITHUB_RUN_ID" \
+            '{mode: "whitelist", configuration: {target: "ip", value: $ip}, notes: $note}')"
+          response="$(curl -sS -X POST \
+            "https://api.cloudflare.com/client/v4/zones/$CF_ZONE/firewall/access_rules/rules" \
+            -H "Authorization: Bearer $CF_TOKEN" -H "Content-Type: application/json" \
+            --data "$body")"
+          rule_id="$(jq -r '.result.id // empty' <<< "$response")"
+          if [ -z "$rule_id" ]; then
+            echo "::error::Could not create the Cloudflare IP Access rule: $(jq -c '.errors' <<< "$response")"
+            exit 1
+          fi
+          echo "rule_id=$rule_id" >> "$GITHUB_OUTPUT"
+          sleep 10
+
       - name: Fetch previous baseline
         continue-on-error: true
         run: |
@@ -58,10 +79,25 @@ jobs:
       - name: Check for regressions
         run: npm run audit:regression
 
+      - name: Remove the Cloudflare allow rule for this runner
+        if: always() && steps.cf_allow.outputs.rule_id != ''
+        env:
+          CF_TOKEN: ${{ secrets.CLOUDFLARE_FIREWALL_TOKEN }}
+          CF_ZONE: ${{ secrets.CLOUDFLARE_ZONE_ID }}
+          RULE_ID: ${{ steps.cf_allow.outputs.rule_id }}
+        run: |
+          curl -fsS -X DELETE \
+            "https://api.cloudflare.com/client/v4/zones/$CF_ZONE/firewall/access_rules/rules/$RULE_ID" \
+            -H "Authorization: Bearer $CF_TOKEN" > /dev/null
+
       - name: Update baseline (audit-history branch)
         if: always()
         run: |
           NEW_REPORT="$(pwd)/audit/results/latest.json"
+          if [ ! -f "$NEW_REPORT" ]; then
+            echo "No audit report was produced; keeping the previous baseline."
+            exit 0
+          fi
 
           rm -rf /tmp/audit-history-checkout
           mkdir -p /tmp/audit-history-checkout

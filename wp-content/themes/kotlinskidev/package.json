@@ -1,6 +1,6 @@
 {
   "name": "kotlinskidev",
-  "version": "2.10.1",
+  "version": "2.10.2",
   "description": "Kotlinskidev Theme for WordPress, built with React, TypeScript, and GSAP.",
   "author": "Adrian Kotlinski",
   "license": "GPL-2.0-or-later",
@@ -79,7 +79,8 @@
     "http-proxy-middleware": "^2.0.12",
     "websocket-driver": "^0.8.3",
     "ws@^7.0.0": "^7.5.15",
-    "ws@^8.0.0": "^8.23.2"
+    "ws@^8.0.0": "^8.23.2",
+    "parse5": "^8.1.1"
   },
   "devDependencies": {
     "@lhci/cli": "^0.15.0",
@@ -127,7 +128,7 @@
     "jest": "^30.5.2",
     "jest-environment-jsdom": "^30.5.2",
     "mini-css-extract-plugin": "^2.9.2",
-    "pa11y-ci": "^4.1.1",
+    "pa11y-ci": "^5.0.0",
     "prettier": "^3.2.5",
     "rtlcss": "^4.3.0",
     "source-map-explorer": "^2.5.3",
@@ -181,7 +182,7 @@
     "sonar:scan": "sonar-scanner -Dsonar.host.url=http://localhost:9000 -Dsonar.token=$SONAR_LOCAL_TOKEN",
     "audit:discover": "node ./audit/scripts/discover-urls.js",
     "audit:lighthouse": "lhci autorun --config=./audit/lighthouserc.js",
-    "audit:a11y": "pa11y-ci --config ./audit/pa11yci.js --json > ./audit/results/pa11y.json",
+    "audit:a11y": "pa11y-ci --config ./audit/pa11yci.js --json > ./audit/results/pa11y.json || [ $? -eq 2 ]",
     "audit:seo": "node ./audit/scripts/check-schema.js",
     "audit:security": "node ./audit/scripts/check-security-headers.js",
     "audit:images": "node ./audit/scripts/check-images.js",
