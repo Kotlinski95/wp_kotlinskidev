@@ -62,6 +62,10 @@ if ( $media_url && ( ! $media_width || ! $media_height ) && function_exists( 'ko
 }
 $size_attrs = $media_width && $media_height ? ' width="' . (int) $media_width . '" height="' . (int) $media_height . '"' : '';
 
+if ( '' === $alt_text && $link_url ) {
+	$alt_text = $link_label ? (string) $link_label : trim( wp_strip_all_tags( (string) $heading ) );
+}
+
 $wrapper_extra = [ 'class' => 'kt-nav-banner' ];
 if ( $hover_padding ) {
 	$wrapper_extra['style'] = '--kt-nav-banner-hover-pad: ' . esc_attr( $hover_padding ) . ';';

@@ -18,6 +18,7 @@ beforeEach(function () {
     Functions\when('esc_attr')->alias(fn ($t) => $t);
     Functions\when('esc_html')->alias(fn ($t) => $t);
     Functions\when('wp_kses_post')->alias(fn ($t) => $t);
+    Functions\when('wp_strip_all_tags')->alias(fn ($t) => strip_tags((string) $t));
     Functions\when('attachment_url_to_postid')->justReturn(0);
     Functions\when('wp_parse_url')->alias('parse_url');
     Functions\when('wp_get_upload_dir')->justReturn(['baseurl' => 'https://none.test', 'basedir' => '/nonexistent']);
@@ -185,4 +186,22 @@ it('prints the linked cover size dimensions', function () {
     $html = kotlinskidev_nav_banner_render(['linkUrl' => '/page-f/', 'followLinkedCover' => true]);
 
     expect($html)->toContain('width="1024" height="683"');
+});
+
+it('names a linked banner image after the link label when it has no alt text', function () {
+    $html = kotlinskidev_nav_banner_render(['mediaUrl' => 'banner.jpg', 'linkUrl' => '/uslugi/', 'linkLabel' => 'Zobacz usługi', 'heading' => 'Usługi']);
+
+    expect($html)->toContain('<img data-src="banner.jpg" alt="Zobacz usługi"');
+});
+
+it('falls back to the plain heading text when a linked banner has no alt text or link label', function () {
+    $html = kotlinskidev_nav_banner_render(['mediaUrl' => 'banner.jpg', 'linkUrl' => '/uslugi/', 'heading' => '<strong>Usługi</strong> web']);
+
+    expect($html)->toContain('alt="Usługi web"');
+});
+
+it('keeps an empty alt on an unlinked decorative banner image', function () {
+    $html = kotlinskidev_nav_banner_render(['mediaUrl' => 'banner.jpg', 'heading' => 'Usługi']);
+
+    expect($html)->toContain('alt=""');
 });
