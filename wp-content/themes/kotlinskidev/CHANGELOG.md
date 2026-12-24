@@ -18,6 +18,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 *Nothing yet.*
 
+## [2.10.5] — 2026-12-24
+
+### Fixed
+
+- Linked mega-menu banner images without alt text now take the link label, or the plain heading, as their accessible name, so the image-only link is no longer empty for screen readers.
+
+*Nothing yet.*
+
 ## [2.10.4] — 2026-12-24
 
 ### Changed
