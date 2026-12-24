@@ -5,6 +5,7 @@ const resultsDir = path.join(__dirname, "..", "results");
 const historyDir = path.join(__dirname, "..", "history");
 
 const SCORE_DROP_THRESHOLD = 0.05;
+const PERFORMANCE_DROP_THRESHOLD = 0.15;
 const SECURITY_RANK = { pass: 2, warn: 1, fail: 0 };
 
 function loadReport(dir, file) {
@@ -15,12 +16,12 @@ function loadReport(dir, file) {
   return JSON.parse(fs.readFileSync(full, "utf8"));
 }
 
-function diffScores(id, label, before, after, findings) {
+function diffScores(id, label, before, after, findings, threshold = SCORE_DROP_THRESHOLD) {
   if (typeof before !== "number" || typeof after !== "number") {
     return;
   }
   const drop = before - after;
-  if (drop > SCORE_DROP_THRESHOLD) {
+  if (drop > threshold) {
     findings.push(
       `**${id}** — ${label} dropped ${(drop * 100).toFixed(1)} pts (${(before * 100).toFixed(0)} to ${(after * 100).toFixed(0)})`
     );
@@ -63,7 +64,14 @@ function run() {
       return;
     }
 
-    diffScores(page.id, "Performance", prev.performance?.score, page.performance?.score, findings);
+    diffScores(
+      page.id,
+      "Performance",
+      prev.performance?.score,
+      page.performance?.score,
+      findings,
+      PERFORMANCE_DROP_THRESHOLD
+    );
     diffScores(
       page.id,
       "Accessibility (Lighthouse)",

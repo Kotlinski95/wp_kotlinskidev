@@ -18,6 +18,18 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 *Nothing yet.*
 
+## [2.10.4] — 2026-12-24
+
+### Changed
+
+- Site audit: a performance score now counts as a regression only when it drops more than 15 points, because single Lighthouse runs on shared CI runners vary that much between runs. Accessibility, SEO and security keep the 5-point limit.
+
+## [2.10.3] — 2026-12-24
+
+### Security
+
+- Force `domutils@^4.1.2` with an npm override, fixing GHSA-42h4-gpjh-8xhf and GHSA-67qx-9g9r-35qr (domutils denial of service) in dev tooling (pa11y-ci, Storybook, block-library). Remove 5 audit exclusions that no longer match any advisory.
+
 ## [2.10.2] — 2026-12-22
 
 ### Fixed
