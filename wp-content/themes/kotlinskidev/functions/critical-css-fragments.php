@@ -18,8 +18,9 @@ function kotlinskidev_get_active_critical_css_fragments(): array
     if (is_singular()) {
         $post = get_queried_object();
         if ($post instanceof WP_Post) {
+            $template_content = kotlinskidev_get_current_template_content();
             foreach (kotlinskidev_get_critical_css_fragments() as $block_name => $file) {
-                if (has_block($block_name, $post)) {
+                if (has_block($block_name, $post) || ('' !== $template_content && has_block($block_name, $template_content))) {
                     $fragments[] = $file;
                 }
             }

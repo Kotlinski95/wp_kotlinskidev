@@ -346,3 +346,13 @@ it('passes explicit dimensions through the picture builder', function () {
 
     expect($picture)->toContain('<source media="(max-width: 781px)" srcset="m.jpg" width="640" height="480"><img>');
 });
+
+it('sizes the hero poster for object-fit cover so a wide image is never upscaled', function () {
+    Functions\when('wp_get_attachment_metadata')->justReturn(array('width' => 2996, 'height' => 1260));
+    expect(kotlinskidev_hero_cover_sizes(7))->toBe('max(100vw, 238vh)');
+});
+
+it('falls back to 100vw when the hero poster has no dimensions', function () {
+    expect(kotlinskidev_hero_cover_sizes(0))->toBe('100vw');
+    expect(kotlinskidev_hero_cover_sizes(7))->toBe('100vw');
+});

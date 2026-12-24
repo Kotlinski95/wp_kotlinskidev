@@ -95,3 +95,12 @@ it('returns an empty string for an unregistered style handle', function () {
 
     expect(kotlinskidev_read_registered_style_css('missing'))->toBe('');
 });
+
+it('activates the hero fragment when the hero sits in the block template, not the post body', function () {
+    $GLOBALS['_wp_current_template_content'] = '<!-- wp:kotlinskidev/hero-carousel /-->';
+    Functions\when('has_block')->alias(fn ($name, $content = null) => is_string($content) && str_contains($content, $name));
+
+    expect(kotlinskidev_get_active_critical_css_fragments())->toContain('style-hero-carousel.css');
+
+    unset($GLOBALS['_wp_current_template_content']);
+});

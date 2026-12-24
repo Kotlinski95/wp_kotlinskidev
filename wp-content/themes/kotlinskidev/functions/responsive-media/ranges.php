@@ -73,3 +73,15 @@ function kotlinskidev_responsive_media_preload_entries( array $assets, array $sr
 
     return $entries;
 }
+
+function kotlinskidev_hero_cover_sizes( int $attachment_id ): string
+{
+    $meta   = $attachment_id ? wp_get_attachment_metadata( $attachment_id ) : false;
+    $width  = (int) ( $meta['width'] ?? 0 );
+    $height = (int) ( $meta['height'] ?? 0 );
+    if ( $width <= 0 || $height <= 0 ) {
+        return '100vw';
+    }
+
+    return sprintf( 'max(100vw, %dvh)', (int) ceil( 100 * $width / $height ) );
+}

@@ -64,19 +64,47 @@ const normaliseThroughCanvas = (css: string): string => {
   return String(ctx.fillStyle);
 };
 
-export const resolvePresetColor = (host: Element, slug: string): string => {
+const createProbe = (slug: string): HTMLSpanElement => {
   const probe = document.createElement("span");
   probe.style.setProperty("color", `var(--wp--preset--color--${slug})`, "important");
-  host.append(probe);
+  return probe;
+};
+
+const readProbeColor = (probe: HTMLSpanElement): string => {
   const computed = getComputedStyle(probe).color;
+  return parseRgb(computed) ? computed : normaliseThroughCanvas(computed);
+};
+
+export const resolvePresetColor = (host: Element, slug: string): string => {
+  const probe = createProbe(slug);
+  host.append(probe);
+  const color = readProbeColor(probe);
   probe.remove();
-  if (parseRgb(computed)) {
-    return computed;
-  }
-  return normaliseThroughCanvas(computed);
+  return color;
+};
+
+export const resolvePresetColors = (
+  host: Element,
+  slugs: readonly string[]
+): ((slug: string) => string) => {
+  const unique = [...new Set(slugs)];
+  const probes = unique.map(createProbe);
+  host.append(...probes);
+  const colors = new Map(unique.map((slug, index) => [slug, readProbeColor(probes[index])]));
+  probes.forEach((probe) => probe.remove());
+  return (slug) => colors.get(slug) ?? resolvePresetColor(host, slug);
 };
 
 export const DEFAULT_ACCENT_SLUG = "primary";
+
+export const PALETTE_SLUGS = [
+  DEFAULT_ACCENT_SLUG,
+  "primary-light",
+  "foreground-alt",
+  "divider",
+  "foreground",
+  "surface",
+] as const;
 
 export const readPalette = (
   resolve: (slug: string) => string,

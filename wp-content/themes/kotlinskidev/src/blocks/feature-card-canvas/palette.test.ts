@@ -1,4 +1,11 @@
-import { mixRgb, parseRgb, readPalette, resolvePresetColor, rgba } from "./palette";
+import {
+  mixRgb,
+  parseRgb,
+  readPalette,
+  resolvePresetColor,
+  resolvePresetColors,
+  rgba,
+} from "./palette";
 
 describe("parseRgb", () => {
   it("parses comma and space syntax", () => {
@@ -134,5 +141,27 @@ describe("readPalette", () => {
     const palette = readPalette((slug) => partial[slug as keyof typeof partial] ?? "");
     expect(palette.accentGlow).toEqual([1, 1, 1]);
     expect(palette.line).toEqual([4, 4, 4]);
+  });
+});
+
+describe("resolvePresetColors", () => {
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+
+  it("appends every probe before the first style read so layout is computed once", () => {
+    const host = document.createElement("div");
+    document.body.append(host);
+    const probeCounts: number[] = [];
+    jest.spyOn(window, "getComputedStyle").mockImplementation(() => {
+      probeCounts.push(host.querySelectorAll("span").length);
+      return { color: "rgb(1, 2, 3)" } as CSSStyleDeclaration;
+    });
+
+    const resolve = resolvePresetColors(host, ["primary", "surface", "primary"]);
+
+    expect(probeCounts).toEqual([2, 2]);
+    expect(resolve("surface")).toBe("rgb(1, 2, 3)");
+    expect(host.querySelectorAll("span")).toHaveLength(0);
   });
 });

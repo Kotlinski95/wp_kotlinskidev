@@ -8,6 +8,7 @@ require_once get_template_directory() . '/functions/scroll-restoration.php';
 
 // Cache manager — must load before any file that reads/writes transients
 require_once get_template_directory() . '/functions/rest-routes.php';
+require_once get_template_directory() . '/functions/ard-manifest.php';
 require_once get_template_directory() . '/functions/cache.php';
 
 require_once get_template_directory() . '/functions/theme-updater.php';

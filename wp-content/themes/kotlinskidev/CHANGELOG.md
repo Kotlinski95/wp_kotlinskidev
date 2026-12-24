@@ -18,13 +18,23 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 *Nothing yet.*
 
+## [2.11.0] — 2026-12-24
+
+### Added
+
+- `/.well-known/ard.json` (and the legacy `/.well-known/ai-catalog.json`) serve an Agentic Resource Discovery manifest listing `llms.txt` and the sitemap, so the Lighthouse ARD audit can load it.
+
+### Fixed
+
+- City pages built from the `single-service_location` template no longer shift on load: the above-the-fold scan and the critical CSS fragments now read the block template as well as the post content, so the cover and hero-carousel styles are inlined instead of deferred.
+- Feature-card canvases no longer force repeated style recalculation while the page loads: class changes on `<html>`/`<body>` are batched into one palette refresh per frame, and all palette colours are read in a single pass.
+- The hero poster image now uses `sizes` that match its `object-fit: cover` box, so desktop picks a large enough file and the preload matches the image request.
+
 ## [2.10.5] — 2026-12-24
 
 ### Fixed
 
 - Linked mega-menu banner images without alt text now take the link label, or the plain heading, as their accessible name, so the image-only link is no longer empty for screen readers.
-
-*Nothing yet.*
 
 ## [2.10.4] — 2026-12-24
 

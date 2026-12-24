@@ -70,6 +70,26 @@ function kotlinskidev_scan_blocks_for_above_fold(array $blocks, array $defaults)
     return array_unique($found);
 }
 
+function kotlinskidev_get_current_template_content(): string
+{
+    global $_wp_current_template_content;
+
+    return is_string($_wp_current_template_content) ? $_wp_current_template_content : '';
+}
+
+function kotlinskidev_collect_above_fold_blocks(string $post_content, string $template_content): array
+{
+    $found = kotlinskidev_scan_blocks_for_above_fold(
+        array_merge(parse_blocks($post_content), parse_blocks($template_content)),
+        kotlinskidev_get_above_fold_defaults()
+    );
+    if (in_array('kotlinskidev/hero-carousel', $found, true)) {
+        $found[] = 'core/cover';
+    }
+
+    return array_values(array_unique($found));
+}
+
 function kotlinskidev_get_above_fold_block_names(): array
 {
     static $cached = null;
@@ -84,23 +104,17 @@ function kotlinskidev_get_above_fold_block_names(): array
     }
 
     $post = get_queried_object();
-    if (!$post instanceof WP_Post || empty($post->post_content)) {
+    $template_content = kotlinskidev_get_current_template_content();
+    if (!$post instanceof WP_Post || ('' === (string) $post->post_content && '' === $template_content)) {
         $cached = array();
         return $cached;
     }
 
-    $transient_key = 'kotlinskidev_above_fold_' . $post->ID . '_' . strtotime($post->post_modified_gmt);
+    $transient_key = 'kotlinskidev_above_fold_' . $post->ID . '_' . strtotime($post->post_modified_gmt) . '_' . substr(md5($template_content), 0, 8);
     $found = get_transient($transient_key);
 
     if (false === $found) {
-        $found = kotlinskidev_scan_blocks_for_above_fold(
-            parse_blocks($post->post_content),
-            kotlinskidev_get_above_fold_defaults()
-        );
-        if (in_array('kotlinskidev/hero-carousel', $found, true)) {
-            $found[] = 'core/cover';
-        }
-        $found = array_values(array_unique($found));
+        $found = kotlinskidev_collect_above_fold_blocks((string) $post->post_content, $template_content);
         set_transient($transient_key, $found, WEEK_IN_SECONDS);
     }
 
