@@ -25,10 +25,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Setup Node
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version-file: wp-content/themes/kotlinskidev/.nvmrc
           cache: 'npm'
@@ -122,7 +122,7 @@ jobs:
 
       - name: Upload full report as artifact
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: site-audit-report
           path: wp-content/themes/kotlinskidev/audit/results/
